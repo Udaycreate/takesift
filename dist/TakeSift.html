@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src blob:"
+  />
+  <title>TakeSift • Script review</title>
+  <style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f6ef;
+  color: #182f2b;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+header,
+.top,
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header {
+  background: #142f2a;
+  color: white;
+  padding: 15px max(5%, calc(50% - 540px));
+  font-size: 22px;
+  letter-spacing: -0.8px;
+}
+i {
+  color: #c4f581;
+  font-style: normal;
+}
+header span,
+small,
+time,
+#progress {
+  font: 600 12px monospace;
+  letter-spacing: 1px;
+}
+header span {
+  color: #c4f581;
+}
+main {
+  width: min(90%, 1080px);
+  margin: 32px auto;
+}
+h1 {
+  font-size: clamp(34px, 5vw, 52px);
+  letter-spacing: -2px;
+  line-height: 1.1;
+  margin: 6px 0 20px;
+}
+small {
+  color: #46675e;
+}
+button,
+.btn,
+summary {
+  cursor: pointer;
+  font: 600 14px system-ui;
+}
+button,
+.btn {
+  background: #fff;
+  border: 1px solid #b8c8c0;
+  color: inherit;
+  border-radius: 8px;
+  padding: 11px 15px;
+}
+button:hover,
+.btn:hover {
+  background: #e1f5cc;
+}
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+.btn:focus-within {
+  outline: 2px solid teal;
+}
+input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.dark,
+.dark:hover {
+  background: #173d33;
+  color: #fff;
+}
+details,
+article {
+  border: 1px solid #d6ddd2;
+  padding: 20px;
+  border-radius: 14px;
+  background: white;
+}
+.cols,
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 18px 0;
+}
+label {
+  font-size: 14px;
+  font-weight: 600;
+}
+textarea {
+  display: block;
+  border: 1px solid #cbd8d0;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fbfcf8;
+  margin-top: 6px;
+  width: 100%;
+  height: 140px;
+  resize: vertical;
+  color: inherit;
+  font: 14px/1.55 monospace;
+}
+.dark {
+  margin-left: auto;
+}
+#msg,
+#hint,
+footer {
+  font-size: 14px;
+  color: #47635a;
+}
+#msg {
+  min-height: 20px;
+}
+#msg.error {
+  color: #a33;
+}
+video {
+  display: block;
+  max-height: 320px;
+  width: 100%;
+  background: black;
+  margin: 12px 0;
+}
+.layout {
+  grid-template-columns: 30% 1fr;
+}
+nav button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 7px;
+  line-height: 1.6;
+  background: transparent;
+  border-color: transparent;
+}
+nav button[aria-current="true"] {
+  background: #193b33;
+  color: #fff;
+}
+h2 {
+  margin: 0;
+  letter-spacing: -0.6px;
+}
+article,
+nav,
+label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.take {
+  border-top: 1px solid #dae1d9;
+  padding: 16px 10px;
+}
+.chosen {
+  background: #edf9da;
+}
+.take p {
+  margin: 8px 0;
+}
+.take span {
+  font-size: 12px;
+  color: #934108;
+  background: #fff1df;
+  padding: 4px 7px;
+  border-radius: 4px;
+  display: inline-block;
+  margin: 4px 4px 4px 0;
+}
+.take button {
+  padding: 8px 14px;
+  margin-left: 6px;
+}
+.chosen button:last-child {
+  background: #c4f581;
+}
+.export {
+  border-top: 1px solid #cbd8d0;
+  padding-top: 18px;
+}
+.export b {
+  margin-right: auto;
+}
+.export button {
+  margin-left: 0;
+}
+footer {
+  margin-top: 36px;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+@media (max-width: 720px) {
+  .cols,
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  main {
+    margin: 20px auto;
+  }
+  article,
+  details {
+    padding: 14px;
+  }
+  .bar {
+    gap: 6px;
+  }
+  .btn,
+  button {
+    padding: 10px;
+    font-size: 13px;
+  }
+  header span {
+    font-size: 10px;
+  }
+}
+</style>
+  <header>
+    <b><i>◩</i> TakeSift</b><span>● &nbsp; Local session</span>
+  </header>
+  <main>
+    <div class="top">
+      <div>
+        <small>01 &nbsp; / &nbsp; SOURCE</small>
+        <h1>Find your takes.</h1>
+      </div>
+      <button id="example">Load example</button>
+    </div>
+    <details open id="input">
+      <summary>Script &amp; timed captions</summary>
+      <div class="cols">
+        <label
+          >Script · one line per section<textarea
+            id="script"
+            placeholder="Paste your script here"
+          ></textarea>
+        </label>
+        <label
+          >Captions · SRT or WebVTT<textarea
+            id="subs"
+            placeholder="Paste timed captions or open a file below"
+          ></textarea>
+        </label>
+      </div>
+      <div class="bar">
+        <label class="btn"
+          >Open captions<input
+            type="file"
+            id="captions"
+            accept=".srt,.vtt" /></label
+        ><label class="btn"
+          >Attach recording<input
+            type="file"
+            id="media"
+            accept="video/*,audio/*" /></label
+        ><button class="dark" id="match">Find takes →</button>
+      </div>
+    </details>
+    <div id="player" hidden>
+      <video controls playsinline></video
+      ><button id="remove">Detach recording</button>
+    </div>
+    <p id="msg" role="status"></p>
+    <section id="review" hidden>
+      <div class="top">
+        <small>02 &nbsp; / &nbsp; REVIEW</small><strong id="progress"></strong>
+      </div>
+      <div class="layout">
+        <nav aria-label="Script lines"></nav>
+        <article>
+          <h2 id="line"></h2>
+          <p id="hint"></p>
+          <div id="cards"></div>
+        </article>
+      </div>
+      <div class="bar export">
+        <b id="total"></b><button id="json">Cut list .json ↓</button
+        ><button id="ff" class="dark">FFmpeg .ffconcat ↓</button>
+      </div>
+    </section>
+    <footer>
+      TakeSift &nbsp; / &nbsp; v0.1.0 &nbsp; · &nbsp; Files stay on this device.
+      Refreshing clears your selections.
+    </footer>
+  </main>
+  <script>"use strict";
+const TakeSift = (() => {
+  function seconds(s) {
+    const a = s.replace(",", ".").split(":").map(Number);
+    if (a.at(-1) >= 60 || a.at(-2) >= 60) throw Error("Invalid timestamp " + s);
+    return a.reduce((x, y) => 60 * x + y, 0);
+  }
+  function parse(s) {
+    const blocks = s
+      .replace(/^\uFEFF/, "")
+      .replace(/\r\n?/g, "\n")
+      .trim()
+      .split(/\n[ \t]*\n+/);
+    const cues = [];
+    for (const block of blocks) {
+      if (
+        /^(WEBVTT|NOTE|STYLE|REGION)(\s|$)/.test(block) &&
+        !block.includes("-->")
+      )
+        continue;
+      const lines = block.split("\n");
+      if (!lines[0].includes("-->")) lines.shift();
+      const m = (lines.shift() || "")
+        .trim()
+        .match(
+          /^((?:\d+:)?\d\d:\d\d[.,]\d{3})\s+-->\s+((?:\d+:)?\d\d:\d\d[.,]\d{3})(?:\s+.*)?$/,
+        );
+      if (!m)
+        throw Error("Check the timing line near cue " + (cues.length + 1));
+      const start = seconds(m[1]),
+        end = seconds(m[2]),
+        text = lines
+          .join(" ")
+          .replace(/<[^>]+>/g, "")
+          .trim();
+      if (
+        !text ||
+        !Number.isFinite(end) ||
+        end <= start ||
+        start < (cues.at(-1)?.start ?? 0)
+      )
+        throw Error("Empty or out-of-order cue " + (cues.length + 1));
+      cues.push({ start, end, text });
+    }
+    if (!cues.length) throw Error("Add an SRT or WebVTT transcript.");
+    return cues;
+  }
+  const tokens = (s) =>
+    s
+      .toLowerCase()
+      .normalize("NFKC")
+      .replace(/’/g, "'")
+      .match(/[+-]?\d+(?:[.,]\d+)*%?|[\p{L}\p{M}]+(?:'[\p{L}]+)*/gu) || [];
+  function compare(a, b) {
+    const row = new Uint16Array(b.length + 1);
+    for (const x of a) {
+      let prev = 0;
+      for (let j = 1; j <= b.length; j++) {
+        const old = row[j];
+        row[j] = x === b[j - 1] ? prev + 1 : Math.max(row[j], row[j - 1]);
+        prev = old;
+      }
+    }
+    const score = (2 * row[b.length]) / (a.length + b.length);
+    const flags = [];
+    function changed(re) {
+      return (
+        a.filter((t) => re.test(t)).join(" ") !==
+        b.filter((t) => re.test(t)).join(" ")
+      );
+    }
+    if (changed(/\d/)) flags.push("Number changed");
+    if (
+      changed(
+        /^(?:not|cannot|never|no|without|neither|stop|stops|stopped|ceased|.*n't)$/,
+      )
+    )
+      flags.push("Negation or stop word changed");
+    if (score < 1 && !flags.length) flags.push("Wording differs");
+    return { score, flags };
+  }
+  const overlaps = (a, b) => a.start < b.end && b.start < a.end;
+  function rank(script, cues) {
+    const lines = script
+      .split(/\r?\n/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+    if (!lines.length) throw Error("Enter one script line per section.");
+    if (lines.length > 150 || cues.length > 3000)
+      throw Error("Split into batches of up to 150 lines and 3,000 cues.");
+    const windows = [],
+      index = new Map();
+    for (let i = 0; i < cues.length; i++) {
+      let text = "",
+        end = 0;
+      for (let j = i; j < Math.min(i + 4, cues.length); j++) {
+        const c = cues[j];
+        if (j > i && c.start - end > 1.5) break;
+        text = (text + " " + c.text).trim();
+        end = Math.max(end, c.end);
+        const words = tokens(text);
+        if (words.length > 100) break;
+        const id = windows.length;
+        windows.push({ start: cues[i].start, end, text, words });
+        for (const token of new Set(words)) {
+          if (!index.has(token)) index.set(token, []);
+          index.get(token).push(id);
+        }
+      }
+    }
+    return lines.map((line) => {
+      const a = tokens(line);
+      if (!a.length || a.length > 100)
+        throw Error("Use 1–100 words per line. Check: " + line.slice(0, 45));
+      const hits = new Map();
+      for (const t of new Set(a))
+        for (const id of index.get(t) || [])
+          hits.set(id, (hits.get(id) || 0) + 1);
+      const ranked = [...hits]
+        .map(([id, n]) => ({
+          id,
+          weight: n / (a.length + windows[id].words.length),
+        }))
+        .sort((x, y) => y.weight - x.weight)
+        .slice(0, 160)
+        .map(({ id }) => {
+          const { words, ...w } = windows[id];
+          return { ...w, ...compare(a, words) };
+        })
+        .filter((w) => w.score >= 0.45)
+        .sort((a, b) => b.score - a.score || a.start - b.start);
+      const takes = [];
+      for (const t of ranked) {
+        if (takes.every((o) => !overlaps(t, o))) takes.push(t);
+        if (takes.length === 8) break;
+      }
+      return { line, takes };
+    });
+  }
+  function plan(rows, picks) {
+    const chosen = rows.map((r, i) => {
+      const take = r.takes[picks[i]];
+      if (!take) throw Error("Choose a take for line " + (i + 1));
+      return { line: r.line, ...take };
+    });
+    if (chosen.some((t, i) => chosen.slice(0, i).some((u) => overlaps(t, u))))
+      throw Error("Selected takes overlap. Choose separate source ranges.");
+    return chosen;
+  }
+  function concat(chosen) {
+    return (
+      "ffconcat version 1.0\n" +
+      chosen
+        .map(
+          (t) =>
+            "file source.mp4\ninpoint " +
+            t.start.toFixed(3) +
+            "\noutpoint " +
+            t.end.toFixed(3) +
+            "\n",
+        )
+        .join("")
+    );
+  }
+  return { parse, rank, plan, concat, tokens, compare, overlaps };
+})();
+if (typeof module !== "undefined") module.exports = TakeSift;
+</script>
+  <script>"use strict";
+const $ = (s) => document.querySelector(s),
+  v = $("video"),
+  E = TakeSift;
+const sample = [
+  "The library opens at nine.",
+  "You can borrow 12 books at a time.",
+  "You don't need a card to visit.",
+  "Bring a friend this Saturday.",
+];
+const speech = [
+  "The library opens at night.",
+  sample[0],
+  sample[1].replace("12", "20"),
+  sample[2].replace("don't ", ""),
+  sample[1],
+  sample[2],
+  sample[3].replace("Saturday", "Sunday"),
+  sample[0],
+  sample[3],
+];
+let rows = [],
+  picks = [],
+  current = 0,
+  until = null,
+  url = "";
+function say(s, error = false) {
+  $("#msg").textContent = s;
+  $("#msg").className = error ? "error" : "";
+}
+function stop() {
+  v.pause();
+  until = null;
+}
+function reset() {
+  stop();
+  rows = [];
+  picks = [];
+  current = 0;
+  $("#review").hidden = true;
+  say("");
+}
+function stamp(t) {
+  const ms = Math.round(t * 1000);
+  return (
+    String(Math.floor(ms / 3600000)).padStart(2, "0") +
+    new Date(ms % 3600000).toISOString().slice(13, 23)
+  );
+}
+function el(tag, s) {
+  const n = document.createElement(tag);
+  n.textContent = s;
+  return n;
+}
+function button(s, fn) {
+  const b = el("button", s);
+  b.onclick = fn;
+  return b;
+}
+function detach() {
+  stop();
+  v.removeAttribute("src");
+  v.load();
+  URL.revokeObjectURL(url);
+  url = "";
+  $("#media").value = "";
+  $("#player").hidden = true;
+  if (rows.length) render();
+}
+$("#remove").onclick = detach;
+$("#example").onclick = () => {
+  if (
+    ($("#script").value || $("#subs").value || url) &&
+    !confirm("Replace the current session with the example?")
+  )
+    return;
+  reset();
+  detach();
+  $("#script").value = sample.join("\n");
+  $("#subs").value = speech
+    .map((s, i) =>
+      [
+        i + 1,
+        stamp(i * 5).replace(".", ",") +
+          " --> " +
+          stamp(i * 5 + 3.2).replace(".", ","),
+        s,
+      ].join("\n"),
+    )
+    .join("\n\n");
+  find();
+  say(
+    "Fictional example · Two readings of the opening match exactly. Choose one, then check the changed number on line 2.",
+  );
+};
+function find() {
+  reset();
+  try {
+    rows = E.rank($("#script").value, E.parse($("#subs").value));
+    picks = rows.map(() => null);
+    $("#input").open = false;
+    $("#review").hidden = false;
+    render();
+  } catch (e) {
+    say(e.message, true);
+  }
+}
+$("#match").onclick = find;
+for (const box of [$("#script"), $("#subs")]) box.oninput = reset;
+$("#captions").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  e.target.value = "";
+  if (f.size > 2000000)
+    return say("Please use a caption file smaller than 2 MB.", true);
+  try {
+    const s = await f.text();
+    E.parse(s);
+    reset();
+    $("#subs").value = s;
+  } catch (e) {
+    say(e.message, true);
+  }
+};
+$("#media").onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  stop();
+  URL.revokeObjectURL(url);
+  url = URL.createObjectURL(file);
+  v.src = url;
+  $("#player").hidden = false;
+  say("Recording attached. Check caption timing before exporting.");
+  if (rows.length) render();
+};
+v.onerror = () => {
+  if (url) say("This browser cannot play the recording. Try MP4 or WAV.", true);
+};
+v.ontimeupdate = () => {
+  if (until !== null && v.currentTime >= until) stop();
+};
+async function play(t) {
+  stop();
+  if (!Number.isFinite(v.duration) || t.start >= v.duration)
+    return say("Check the recording duration and caption timing.", true);
+  v.currentTime = t.start;
+  until = t.end;
+  try {
+    await v.play();
+  } catch {
+    say("Could not play this clip.", true);
+  }
+}
+function choose(i) {
+  stop();
+  const t = rows[current].takes[i];
+  const conflict = rows.findIndex(
+    (r, k) =>
+      current !== k && picks[k] != null && E.overlaps(t, r.takes[picks[k]]),
+  );
+  if (conflict >= 0)
+    return say(
+      "This overlaps your pick for line " +
+        (conflict + 1) +
+        ". Clear that pick first.",
+      true,
+    );
+  picks[current] = picks[current] === i ? null : i;
+  say("");
+  render();
+}
+function render() {
+  const nav = $("nav"),
+    cards = $("#cards"),
+    r = rows[current];
+  nav.replaceChildren();
+  cards.replaceChildren();
+  rows.forEach(({ line }, k) => {
+    const b = button(
+      (picks[k] != null ? "✓ " : String(k + 1).padStart(2, "0") + "  ") + line,
+      () => {
+        stop();
+        current = k;
+        say("");
+        render();
+      },
+    );
+    b.setAttribute("aria-current", String(current === k));
+    nav.append(b);
+  });
+  $("#line").textContent = r.line;
+  $("#hint").textContent = !r.takes.length
+    ? "No close match. Check captions or split the script line."
+    : (url ? "Preview each option. " : "Attach a recording to listen. ") +
+      "Scores measure word overlap only.";
+  r.takes.forEach((t, i) => {
+    const card = el("div", ""),
+      top = el("div", ""),
+      actions = el("div", ""),
+      active = picks[current] === i;
+    card.className = "take" + (active ? " chosen" : "");
+    top.className = "bar";
+    top.append(
+      el("time", stamp(t.start) + " – " + stamp(t.end)),
+      el("b", Math.round(t.score * 100) + "% match"),
+    );
+    card.append(top, el("p", t.text));
+    for (const f of t.flags) card.append(el("span", f));
+    if (r.takes.filter((o) => o.score === t.score).length > 1)
+      card.append(el("span", "Tied score · review"));
+    if (url) actions.append(button("▶ Preview", () => play(t)));
+    actions.append(
+      button(active ? "✓ Clear pick" : "Choose take", () => choose(i)),
+    );
+    card.append(actions);
+    cards.append(card);
+  });
+  const n = picks.filter((i) => i != null).length;
+  $("#progress").textContent = n + " / " + rows.length + " selected";
+  $("#total").textContent =
+    rows
+      .reduce((s, r, k) => {
+        const t = r.takes[picks[k]];
+        return t ? s + t.end - t.start : s;
+      }, 0)
+      .toFixed(2) + " s selected";
+  $("#json").disabled = $("#ff").disabled = n !== rows.length;
+}
+function save(ff) {
+  try {
+    const cuts = E.plan(rows, picks);
+    if (
+      url &&
+      (!Number.isFinite(v.duration) ||
+        cuts.some((t) => t.end > v.duration + 0.05))
+    )
+      throw Error("Selected captions extend beyond this recording.");
+    const a = el("a", "");
+    a.href = URL.createObjectURL(
+      new Blob([ff ? E.concat(cuts) : JSON.stringify(cuts, null, 2)], {
+        type: "text/plain",
+      }),
+    );
+    a.download = ff ? "takes.ffconcat" : "takes.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say(
+      ff
+        ? "Place takes.ffconcat beside a copy of your recording named source.mp4. See README for the command."
+        : "Saved cut list in script order.",
+    );
+  } catch (e) {
+    say(e.message, true);
+  }
+}
+$("#json").onclick = () => save(false);
+$("#ff").onclick = () => save(true);
+</script>
+</html>
