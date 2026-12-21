@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:03,200
+The library opens at night.
+
+2
+00:00:05,000 --> 00:00:08,200
+The library opens at nine.
+
+3
+00:00:10,000 --> 00:00:13,200
+You can borrow 20 books at a time.
+
+4
+00:00:15,000 --> 00:00:18,200
+You need a card to visit.
+
+5
+00:00:20,000 --> 00:00:23,200
+You can borrow 12 books at a time.
+
+6
+00:00:25,000 --> 00:00:28,200
+You don't need a card to visit.
+
+7
+00:00:30,000 --> 00:00:33,200
+Bring a friend this Sunday.
+
+8
+00:00:35,000 --> 00:00:38,200
+The library opens at nine.
+
+9
+00:00:40,000 --> 00:00:43,200
+Bring a friend this Saturday.
