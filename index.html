@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src blob:"
+  />
+  <title>TakeSift • Script review</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <b><i>◩</i> TakeSift</b><span>● &nbsp; Local session</span>
+  </header>
+  <main>
+    <div class="top">
+      <div>
+        <small>01 &nbsp; / &nbsp; SOURCE</small>
+        <h1>Find your takes.</h1>
+      </div>
+      <button id="example">Load example</button>
+    </div>
+    <details open id="input">
+      <summary>Script &amp; timed captions</summary>
+      <div class="cols">
+        <label
+          >Script · one line per section<textarea
+            id="script"
+            placeholder="Paste your script here"
+          ></textarea>
+        </label>
+        <label
+          >Captions · SRT or WebVTT<textarea
+            id="subs"
+            placeholder="Paste timed captions or open a file below"
+          ></textarea>
+        </label>
+      </div>
+      <div class="bar">
+        <label class="btn"
+          >Open captions<input
+            type="file"
+            id="captions"
+            accept=".srt,.vtt" /></label
+        ><label class="btn"
+          >Attach recording<input
+            type="file"
+            id="media"
+            accept="video/*,audio/*" /></label
+        ><button class="dark" id="match">Find takes →</button>
+      </div>
+    </details>
+    <div id="player" hidden>
+      <video controls playsinline></video
+      ><button id="remove">Detach recording</button>
+    </div>
+    <p id="msg" role="status"></p>
+    <section id="review" hidden>
+      <div class="top">
+        <small>02 &nbsp; / &nbsp; REVIEW</small><strong id="progress"></strong>
+      </div>
+      <div class="layout">
+        <nav aria-label="Script lines"></nav>
+        <article>
+          <h2 id="line"></h2>
+          <p id="hint"></p>
+          <div id="cards"></div>
+        </article>
+      </div>
+      <div class="bar export">
+        <b id="total"></b><button id="json">Cut list .json ↓</button
+        ><button id="ff" class="dark">FFmpeg .ffconcat ↓</button>
+      </div>
+    </section>
+    <footer>
+      TakeSift &nbsp; / &nbsp; v0.1.0 &nbsp; · &nbsp; Files stay on this device.
+      Refreshing clears your selections.
+    </footer>
+  </main>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</html>
