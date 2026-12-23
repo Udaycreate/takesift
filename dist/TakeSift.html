@@ -215,6 +215,10 @@ label {
 .export button {
   margin-left: 0;
 }
+.session-bar {
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
 footer {
   margin-top: 36px;
 }
@@ -257,6 +261,10 @@ button:disabled {
         <h1>Find your takes.</h1>
       </div>
       <button id="example">Load example</button>
+    </div>
+    <div class="bar session-bar">
+      <button id="save-session">Save session</button>
+      <label class="btn">Open session<input type="file" id="open-session" accept=".json,application/json" /></label>
     </div>
     <details open id="input">
       <summary>Script &amp; timed captions</summary>
@@ -311,8 +319,8 @@ button:disabled {
       </div>
     </section>
     <footer>
-      TakeSift &nbsp; / &nbsp; v0.1.0 &nbsp; · &nbsp; Files stay on this device.
-      Refreshing clears your selections.
+      TakeSift &nbsp; / &nbsp; v0.2.0 &nbsp; · &nbsp; Files stay on this device.
+      Save a session before closing or refreshing.
     </footer>
   </main>
   <script>"use strict";
@@ -479,7 +487,39 @@ const TakeSift = (() => {
         .join("")
     );
   }
-  return { parse, rank, plan, concat, tokens, compare, overlaps };
+  const SESSION_LIMIT = 16000000;
+  function restoreSession(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data) ||
+        Object.keys(data).some(k => !["format", "version", "script", "captions", "reviewing", "picks", "current"].includes(k)) ||
+        data.format !== "TakeSift session" || data.version !== 1 ||
+        typeof data.script !== "string" || typeof data.captions !== "string" ||
+        data.script.length > 200000 || data.captions.length > 2000000 ||
+        typeof data.reviewing !== "boolean" || !Array.isArray(data.picks) ||
+        !Number.isInteger(data.current) || data.current < 0)
+      throw Error("Invalid or unsupported TakeSift session.");
+    const rows = data.reviewing ? rank(data.script, parse(data.captions)) : [];
+    if (data.picks.length !== rows.length ||
+        (rows.length ? data.current >= rows.length : data.current !== 0))
+      throw Error("Invalid session position or picks.");
+    const chosen = [];
+    data.picks.forEach((p, i) => {
+      if (p === null) return;
+      if (!Number.isInteger(p) || p < 0 || !rows[i].takes[p])
+        throw Error("Invalid pick for line " + (i + 1));
+      const t = rows[i].takes[p];
+      if (chosen.some(u => overlaps(t, u))) throw Error("Session picks overlap.");
+      chosen.push(t);
+    });
+    return { script: data.script, captions: data.captions, rows,
+      picks: data.picks.slice(), current: data.current };
+  }
+  function session(script, captions, rows, picks, current) {
+    const data = { format: "TakeSift session", version: 1, script, captions,
+      reviewing: rows.length > 0, picks: picks.slice(), current };
+    restoreSession(data);
+    return data;
+  }
+  return { parse, rank, plan, concat, tokens, compare, overlaps, session, restoreSession, SESSION_LIMIT };
 })();
 if (typeof module !== "undefined") module.exports = TakeSift;
 </script>
@@ -740,5 +780,40 @@ function save(ff) {
 }
 $("#json").onclick = () => save(false);
 $("#ff").onclick = () => save(true);
+$("#save-session").onclick = () => {
+  try {
+    const data = E.session($("#script").value, $("#subs").value, rows, picks, current);
+    const a = el("a", "");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "takesift-session.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say("Session saved locally. It includes script and captions, but no recording.");
+  } catch (e) { say(e.message, true); }
+};
+$("#open-session").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  e.target.value = "";
+  try {
+    if (f.size > E.SESSION_LIMIT) throw Error("Session file is too large.");
+    const restored = E.restoreSession(JSON.parse(await f.text()));
+    if (($("#script").value || $("#subs").value || url) &&
+        !confirm("Replace the current work with this session?")) return;
+    reset();
+    detach();
+    $("#script").value = restored.script;
+    $("#subs").value = restored.captions;
+    rows = restored.rows;
+    picks = restored.picks;
+    current = restored.current;
+    $("#input").open = !rows.length;
+    if (rows.length) {
+      $("#review").hidden = false;
+      render();
+    }
+    say("Session opened. Expand Script & timed captions and choose Attach recording to preview the original recording.");
+  } catch (e) { say("Could not open session. " + e.message, true); }
+};
 </script>
 </html>

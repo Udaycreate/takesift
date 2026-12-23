@@ -204,6 +204,10 @@ label {
 .export button {
   margin-left: 0;
 }
+.session-bar {
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
 footer {
   margin-top: 36px;
 }

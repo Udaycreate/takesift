@@ -255,3 +255,38 @@ function save(ff) {
 }
 $("#json").onclick = () => save(false);
 $("#ff").onclick = () => save(true);
+$("#save-session").onclick = () => {
+  try {
+    const data = E.session($("#script").value, $("#subs").value, rows, picks, current);
+    const a = el("a", "");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "takesift-session.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    say("Session saved locally. It includes script and captions, but no recording.");
+  } catch (e) { say(e.message, true); }
+};
+$("#open-session").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  e.target.value = "";
+  try {
+    if (f.size > E.SESSION_LIMIT) throw Error("Session file is too large.");
+    const restored = E.restoreSession(JSON.parse(await f.text()));
+    if (($("#script").value || $("#subs").value || url) &&
+        !confirm("Replace the current work with this session?")) return;
+    reset();
+    detach();
+    $("#script").value = restored.script;
+    $("#subs").value = restored.captions;
+    rows = restored.rows;
+    picks = restored.picks;
+    current = restored.current;
+    $("#input").open = !rows.length;
+    if (rows.length) {
+      $("#review").hidden = false;
+      render();
+    }
+    say("Session opened. Expand Script & timed captions and choose Attach recording to preview the original recording.");
+  } catch (e) { say("Could not open session. " + e.message, true); }
+};

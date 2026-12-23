@@ -13,7 +13,8 @@ Open the downloaded file in a modern browser and click **Load example**. The fic
 1. Paste a script with one short section per line. Open the corresponding UTF-8 SRT or WebVTT captions in time order. Use the same zero point for both the recording and captions.
 2. Optionally attach the recording for local preview. Click **Find takes**. The app uses your existing captions and does no transcription.
 3. Select each line, listen to candidate takes and pick one. Clear a pick to reuse its range elsewhere. If nothing matches, split the line or correct the captions. Editing inputs clears selections.
-4. Export JSON for review or an FFconcat list for FFmpeg. Export before closing or refreshing. The app has no session storage or network dependencies. JSON contains your text and timings, so review it before sharing.
+4. Use **Save session** to download a versioned JSON file before closing or refreshing. **Open session** restores the script, captions, picks and current line after validation. Attach the original recording again under **Script & timed captions** to preview takes. Recordings and file paths are never saved in the session.
+5. Export the cut list JSON for CueFold or an FFconcat list for FFmpeg when every line has a pick. Session files and cut lists contain private script or caption text and timings. Keep them secure and review them before sharing. The app has no network dependencies or automatic session storage.
 
 ## Render a draft
 
@@ -39,6 +40,8 @@ Use Node.js 22 or later. No package install required.
 node --test
 node build.js
 ```
+
+For an optional offline browser smoke test, run `node tools/browser-smoke.cjs` after building. It uses Chrome or Edge on Windows, or the Chromium executable specified by `CHROME_BIN`. It opens the standalone file with a temporary browser profile and checks partial session saving, invalid input handling and recording detachment.
 
 Edit `engine.js`, `app.js`, `index.html` or `style.css`, then rebuild and commit `dist/TakeSift.html`. For a browser smoke test, open the build and choose takes beginning at 35, 20, 25 and 40 seconds in the example. Expect a 12.80-second cut in that order. Check that the number and negation warnings appear and the exported JSON retains both the script and spoken text.
 

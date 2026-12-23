@@ -162,6 +162,38 @@ const TakeSift = (() => {
         .join("")
     );
   }
-  return { parse, rank, plan, concat, tokens, compare, overlaps };
+  const SESSION_LIMIT = 16000000;
+  function restoreSession(data) {
+    if (!data || typeof data !== "object" || Array.isArray(data) ||
+        Object.keys(data).some(k => !["format", "version", "script", "captions", "reviewing", "picks", "current"].includes(k)) ||
+        data.format !== "TakeSift session" || data.version !== 1 ||
+        typeof data.script !== "string" || typeof data.captions !== "string" ||
+        data.script.length > 200000 || data.captions.length > 2000000 ||
+        typeof data.reviewing !== "boolean" || !Array.isArray(data.picks) ||
+        !Number.isInteger(data.current) || data.current < 0)
+      throw Error("Invalid or unsupported TakeSift session.");
+    const rows = data.reviewing ? rank(data.script, parse(data.captions)) : [];
+    if (data.picks.length !== rows.length ||
+        (rows.length ? data.current >= rows.length : data.current !== 0))
+      throw Error("Invalid session position or picks.");
+    const chosen = [];
+    data.picks.forEach((p, i) => {
+      if (p === null) return;
+      if (!Number.isInteger(p) || p < 0 || !rows[i].takes[p])
+        throw Error("Invalid pick for line " + (i + 1));
+      const t = rows[i].takes[p];
+      if (chosen.some(u => overlaps(t, u))) throw Error("Session picks overlap.");
+      chosen.push(t);
+    });
+    return { script: data.script, captions: data.captions, rows,
+      picks: data.picks.slice(), current: data.current };
+  }
+  function session(script, captions, rows, picks, current) {
+    const data = { format: "TakeSift session", version: 1, script, captions,
+      reviewing: rows.length > 0, picks: picks.slice(), current };
+    restoreSession(data);
+    return data;
+  }
+  return { parse, rank, plan, concat, tokens, compare, overlaps, session, restoreSession, SESSION_LIMIT };
 })();
 if (typeof module !== "undefined") module.exports = TakeSift;
