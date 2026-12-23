@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement or workflow enhancement for TakeSift.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Creator workflow problem
+      description: Describe the editing problem this would solve.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: checkboxes
+    id: offline
+    attributes:
+      label: Constraints check
+      options:
+        - label: This keeps core TakeSift usable offline without paid APIs
