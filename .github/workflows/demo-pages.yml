@@ -1,0 +1,39 @@
+name: Deploy interactive demo
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'instant-demo/**'
+      - 'engine.js'
+      - '.github/workflows/demo-pages.yml'
+permissions:
+  contents: read
+concurrency:
+  group: demo-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test
+      - run: node instant-demo/build.cjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: instant-demo/site
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
