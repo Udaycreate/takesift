@@ -1,87 +1,273 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  />
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta
     http-equiv="Content-Security-Policy"
     content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src blob:"
   />
-  <title>TakeSift • Script review</title>
+  <title>TakeSift v0.3.0 • Multi-Recording Editing Assistant</title>
   <link rel="stylesheet" href="style.css" />
-  <header>
-    <b><i>◩</i> TakeSift</b><span>● &nbsp; Local session</span>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <b><i>◩</i> TakeSift</b>
+      <span class="ver">v0.3.0</span>
+    </div>
+    <div class="header-actions">
+      <button id="demo-multi" class="btn-ghost" title="Load 3-recording fictional demo">Multi-source demo</button>
+      <button id="demo-classic" class="btn-ghost" title="Load single-recording classic demo">Classic demo</button>
+      <button id="save-session" class="btn-ghost">Save session</button>
+      <label class="btn btn-ghost">Open session<input type="file" id="open-session" accept=".json,application/json" /></label>
+      <button id="shortcuts-btn" class="btn-ghost" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
+      <span class="local-badge">● Offline local</span>
+    </div>
   </header>
+
   <main>
-    <div class="top">
-      <div>
-        <small>01 &nbsp; / &nbsp; SOURCE</small>
-        <h1>Find your takes.</h1>
+    <p id="msg" role="status" aria-live="polite"></p>
+
+    <details open id="input-panel" class="card source-drawer">
+      <summary>
+        <span class="step-label">01 / SOURCES</span>
+        <span id="source-summary" class="summary-meta">No recordings yet · click Multi-source demo or add files below</span>
+      </summary>
+
+      <div class="source-grid">
+        <div class="script-col">
+          <div class="field-head">
+            <label for="script">Written script · one section per line</label>
+            <span id="script-count" class="muted-mono">0 sections</span>
+          </div>
+          <textarea id="script" placeholder="Paste your written script here — one short section per line."></textarea>
+          <p class="helper">
+            Keep scripts concise. Matching runs completely offline on your device using existing SRT/WebVTT captions. No transcription API or upload is used.
+          </p>
+        </div>
+
+        <div class="recordings-col">
+          <div class="field-head">
+            <label>Recordings &amp; timed captions</label>
+            <span id="paired-count" class="muted-mono">0 sources</span>
+          </div>
+          <div class="toolbar">
+            <label class="btn">
+              + Add recordings
+              <input type="file" id="add-media" multiple accept="video/*,audio/*" />
+            </label>
+            <label class="btn">
+              + Add transcripts
+              <input type="file" id="add-captions" multiple accept=".srt,.vtt" />
+            </label>
+            <button type="button" id="add-blank-source">+ Paste transcript</button>
+          </div>
+          <p class="helper">
+            Files with matching names (e.g. <code>camA.mp4</code> &amp; <code>camA.srt</code>) pair automatically. You can manually re-pair, rename, replace, or remove any source.
+          </p>
+          <div id="sources-list" class="sources-list"></div>
+        </div>
       </div>
-      <button id="example">Load example</button>
-    </div>
-    <div class="bar session-bar">
-      <button id="save-session">Save session</button>
-      <label class="btn">Open session<input type="file" id="open-session" accept=".json,application/json" /></label>
-    </div>
-    <details open id="input">
-      <summary>Script &amp; timed captions</summary>
-      <div class="cols">
-        <label
-          >Script · one line per section<textarea
-            id="script"
-            placeholder="Paste your script here"
-          ></textarea>
-        </label>
-        <label
-          >Captions · SRT or WebVTT<textarea
-            id="subs"
-            placeholder="Paste timed captions or open a file below"
-          ></textarea>
-        </label>
-      </div>
-      <div class="bar">
-        <label class="btn"
-          >Open captions<input
-            type="file"
-            id="captions"
-            accept=".srt,.vtt" /></label
-        ><label class="btn"
-          >Attach recording<input
-            type="file"
-            id="media"
-            accept="video/*,audio/*" /></label
-        ><button class="dark" id="match">Find takes →</button>
+
+      <div class="drawer-footer">
+        <span class="muted">Scores measure text similarity only — always listen to distinguish rehearsals from final takes.</span>
+        <button id="match" class="primary">Find takes across sources →</button>
       </div>
     </details>
-    <div id="player" hidden>
-      <video controls playsinline></video
-      ><button id="remove">Detach recording</button>
-    </div>
-    <p id="msg" role="status"></p>
-    <section id="review" hidden>
-      <div class="top">
-        <small>02 &nbsp; / &nbsp; REVIEW</small><strong id="progress"></strong>
+
+    <section id="review" hidden aria-label="Take review workspace">
+      <div class="review-topbar">
+        <span class="step-label">02 / REVIEW</span>
+        <div class="review-stats">
+          <span id="progress" class="stat-pill">0 / 0 selected</span>
+          <span id="warnings-count" class="stat-pill warn" hidden>0 warnings</span>
+          <span id="missing-count" class="stat-pill danger" hidden>0 missing</span>
+        </div>
       </div>
-      <div class="layout">
-        <nav aria-label="Script lines"></nav>
-        <article>
-          <h2 id="line"></h2>
-          <p id="hint"></p>
-          <div id="cards"></div>
-        </article>
+
+      <div class="studio-grid">
+        <!-- LEFT PANEL: SCRIPT SECTIONS -->
+        <aside class="panel left-panel" aria-label="Script sections">
+          <div class="panel-head">
+            <h3>Sections</h3>
+          </div>
+          <div class="filter-row" role="tablist" aria-label="Filter script sections">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="unpicked">Open</button>
+            <button type="button" class="chip" data-filter="warnings">Review</button>
+            <button type="button" class="chip" data-filter="selected">Done</button>
+          </div>
+          <nav id="section-nav" aria-label="Script lines"></nav>
+        </aside>
+
+        <!-- CENTER PANEL: PREVIEW, DIFF & TRIM -->
+        <section class="panel center-panel" aria-label="Take preview and comparison">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <span id="section-badge" class="muted-mono">SECTION 1</span>
+              <h2 id="line"></h2>
+            </div>
+            <div class="nav-arrows">
+              <button type="button" id="prev-section" title="Previous section (K)">↑</button>
+              <button type="button" id="next-section" title="Next section (J)">↓</button>
+            </div>
+          </div>
+
+          <div id="player-wrap" class="player-wrap">
+            <div class="player-meta">
+              <span id="player-source-pill" class="source-pill">No take</span>
+              <span id="player-file-label" class="muted-mono"></span>
+              <label id="reconnect-label" class="btn btn-sm" hidden>
+                Reconnect file
+                <input type="file" id="reconnect-media" accept="video/*,audio/*" />
+              </label>
+            </div>
+            <video id="video" controls playsinline preload="metadata"></video>
+            <div id="player-placeholder" class="player-placeholder">
+              <span id="placeholder-text">Attach the recording to preview video &amp; audio locally. Text comparison works without media.</span>
+            </div>
+            <div class="transport-bar">
+              <div class="transport-group">
+                <button type="button" id="play-take" class="btn-sm primary">▶ Play take</button>
+                <button type="button" id="stop-play" class="btn-sm">⏹ Stop</button>
+                <button type="button" id="loop-take" class="btn-sm" aria-pressed="false">↻ Loop</button>
+                <button type="button" id="nudge-back" class="btn-sm" title="Back 1 second">-1s</button>
+                <button type="button" id="nudge-fwd" class="btn-sm" title="Forward 1 second">+1s</button>
+              </div>
+              <div class="transport-group">
+                <button type="button" id="prev-take" class="btn-sm" title="Previous candidate ([)">← Prev take</button>
+                <button type="button" id="next-take" class="btn-sm" title="Next candidate (])">Next take →</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="compare-box" class="compare-box">
+            <div class="compare-head">
+              <span class="label-sm">SCRIPT VS. SPOKEN TRANSCRIPT</span>
+              <span id="active-status" class="status-tag"></span>
+            </div>
+            <div id="diff-view" class="diff-view" aria-label="Word comparison"></div>
+            <ul id="evidence-list" class="evidence-list"></ul>
+          </div>
+
+          <div id="trim-box" class="trim-box">
+            <div class="trim-row">
+              <div class="trim-field">
+                <label for="in-input">In (sec)</label>
+                <div class="stepper">
+                  <button type="button" data-trim="in" data-delta="-0.5">-0.5</button>
+                  <button type="button" data-trim="in" data-delta="-0.1">-0.1</button>
+                  <input type="number" id="in-input" step="0.05" min="0" />
+                  <button type="button" data-trim="in" data-delta="0.1">+0.1</button>
+                  <button type="button" data-trim="in" data-delta="0.5">+0.5</button>
+                </div>
+              </div>
+              <div class="trim-field">
+                <label for="out-input">Out (sec)</label>
+                <div class="stepper">
+                  <button type="button" data-trim="out" data-delta="-0.5">-0.5</button>
+                  <button type="button" data-trim="out" data-delta="-0.1">-0.1</button>
+                  <input type="number" id="out-input" step="0.05" min="0" />
+                  <button type="button" data-trim="out" data-delta="0.1">+0.1</button>
+                  <button type="button" data-trim="out" data-delta="0.5">+0.5</button>
+                </div>
+              </div>
+              <div class="trim-actions">
+                <span id="trim-duration" class="muted-mono">0.00s</span>
+                <button type="button" id="reset-trim" class="btn-sm">Reset</button>
+                <button type="button" id="toggle-select" class="btn-sm primary">Choose take</button>
+              </div>
+            </div>
+            <div class="note-row">
+              <input type="text" id="review-note" placeholder="Optional editorial note (e.g. 'Good energy, slight pause before end')" />
+              <label class="check-label">
+                <input type="checkbox" id="mark-reviewed" />
+                <span>Reviewed</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL: ALTERNATIVE TAKES -->
+        <aside class="panel right-panel" aria-label="Candidate takes">
+          <div class="panel-head">
+            <h3>Takes <span id="take-count" class="muted-mono"></span></h3>
+            <select id="source-filter" aria-label="Filter takes by recording">
+              <option value="all">All sources</option>
+            </select>
+          </div>
+          <p id="hint" class="helper"></p>
+          <div id="cards" class="cards-list"></div>
+        </aside>
       </div>
-      <div class="bar export">
-        <b id="total"></b><button id="json">Cut list .json ↓</button
-        ><button id="ff" class="dark">FFmpeg .ffconcat ↓</button>
-      </div>
+
+      <!-- BOTTOM AREA: ROUGH-CUT TIMELINE & EXPORTS -->
+      <section class="panel timeline-panel" aria-label="Rough-cut timeline and exports">
+        <div class="timeline-head">
+          <div class="timeline-title">
+            <span class="step-label">03 / ROUGH CUT</span>
+            <strong id="total">0.00 s total</strong>
+            <span id="timeline-status" class="muted"></span>
+          </div>
+          <div class="transport-group">
+            <button type="button" id="play-rough-cut" class="btn-sm primary">▶ Play rough cut</button>
+            <button type="button" id="stop-rough-cut" class="btn-sm">⏹ Stop</button>
+          </div>
+        </div>
+
+        <div id="timeline-track" class="timeline-track" role="list" aria-label="Selected clips in script order"></div>
+
+        <div class="export-bar">
+          <div class="export-group">
+            <span class="label-sm">EXPORT</span>
+            <button type="button" id="export-json" class="btn-sm">Cut list v2 (.json)</button>
+            <button type="button" id="export-cuefold" class="btn-sm">CueFold (.json)</button>
+            <button type="button" id="export-srt" class="btn-sm">Subtitles (.srt)</button>
+            <button type="button" id="export-ffconcat" class="btn-sm">FFmpeg (.ffconcat)</button>
+            <button type="button" id="export-ffmpeg-script" class="btn-sm primary">FFmpeg script (.txt)</button>
+          </div>
+          <div class="export-group">
+            <label class="fps-label" for="export-fps">FPS</label>
+            <select id="export-fps">
+              <option value="23.976">23.976</option>
+              <option value="24">24</option>
+              <option value="25">25</option>
+              <option value="29.97">29.97</option>
+              <option value="30" selected>30</option>
+              <option value="50">50</option>
+              <option value="60">60</option>
+            </select>
+            <button type="button" id="export-fcpxml" class="btn-sm" title="Experimental FCPXML 1.9 timeline — test on a duplicate project in DaVinci Resolve">FCPXML (.fcpxml) · exp.</button>
+          </div>
+        </div>
+      </section>
     </section>
+
     <footer>
-      TakeSift &nbsp; / &nbsp; v0.2.0 &nbsp; · &nbsp; Files stay on this device.
-      Save a session before closing or refreshing.
+      TakeSift v0.3.0 · Runs locally in your browser · No recordings or file paths are ever saved in session files or cut lists.
     </footer>
   </main>
+
+  <dialog id="shortcuts-dialog">
+    <div class="dialog-head">
+      <h3>Keyboard shortcuts</h3>
+      <button type="button" id="close-shortcuts" class="btn-sm">Close</button>
+    </div>
+    <ul class="shortcuts-list">
+      <li><kbd>J</kbd> / <kbd>↓</kbd> — Next script section</li>
+      <li><kbd>K</kbd> / <kbd>↑</kbd> — Previous script section</li>
+      <li><kbd>]</kbd> — Next candidate take</li>
+      <li><kbd>[</kbd> — Previous candidate take</li>
+      <li><kbd>Space</kbd> — Play / pause active take</li>
+      <li><kbd>C</kbd> — Choose / clear active take</li>
+      <li><kbd>P</kbd> — Play assembled rough cut</li>
+      <li><kbd>?</kbd> — Toggle shortcuts guide</li>
+    </ul>
+  </dialog>
+
   <script src="engine.js"></script>
+  <script src="demos.js"></script>
   <script src="app.js"></script>
+</body>
 </html>
