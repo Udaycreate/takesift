@@ -2,7 +2,7 @@
 
 Turn repeated readings into a rough cut. Give TakeSift your script and timed captions from one recording. Compare the takes for each line, listen to the recording locally, then export your choices in script order.
 
-**[Download TakeSift.html](https://github.com/Udaycreate/takesift/releases/latest/download/TakeSift.html)** · [Source bundle](dist/TakeSift.html) · [Example captions](examples/takes.srt)
+**[Download TakeSift.html](https://github.com/Udaycreate/takesift/releases/latest/download/TakeSift.html)** · [Source bundle](dist/TakeSift.html) · [Example captions](examples/takes.srt)  [Try in your browser](https://udaycreate.github.io/takesift/#takesift).
 
 Open the downloaded file in a modern browser and click **Load example**. The fictional library announcement has two identical openings. On line 2, a take changes 12 books to 20. On line 3, a missing “don't” reverses the meaning. The example is text only.
 
