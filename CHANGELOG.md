@@ -2,6 +2,28 @@
 
 All notable changes to TakeSift are documented here.
 
+## [0.3.1] — 2026-12-23
+
+### Added
+- Fail-closed batch pairing (`planBatchPairing`) for media and caption files across both `fileName` and `captionName`, pausing `duplicate_source_stem`, `duplicate_batch_stem`, and `source_collision` matches in an inline `#relink-queue` resolution panel (plus `#relink-pending-btn` badge in review).
+- Explicit relink controls with no pre-selected guess, source display name/ID/filename/duration/cue metadata, `exact filename` vs `stem match` labels, dynamic pruning of already-assigned target sources, `Add as new separate source`, and `Skip` / `Skip all`.
+- Duration-mismatch detection (`checkDurationMismatch`, `0.5s` tolerance) during local media probing with `src.url === url` stale-probe protection, `Duration mismatch` pill, and `#player-warning` actions (`Keep file` / `Detach`, restoring prior `fileName` and saved duration).
+- `Shared filename` badges and source IDs on source rows and preview placeholders when multiple sources share a normalized filename stem.
+- Export filename collision guard (`findExportFilenameCollisions`, `formatExportCollisionMessage`) blocking `FFconcat`, `FFmpeg script`, and `FCPXML` on identical and case-only colliding basenames across distinct selected sources (error code `EXPORT_FILENAME_COLLISION`), plus an inline `#export-collision-warn` banner with `Open sources`.
+- 15 new synthetic unit tests (`relink.test.js` + 4 tests in `export.test.js`), bringing total automated tests from 40 to 55.
+
+### Fixed
+- Batch `#add-media` relinking after reopening sessions no longer calls `clearReview()` (preserving active rows, selections, trims, notes, and reviewed flags) and now matches against `fileName` as well as `captionName` (fixing v1-upgraded and Classic demo relinking).
+- `planMulti()` now prefers current `srcMeta.fileName` over stale `take.fileName`, and `app.js` syncs `src.fileName` into active `rows` when media is replaced or restored after detach so attaching uniquely named files recovers blocked exports immediately.
+
+### Preserved
+- All v0.2.0 and v0.3.0 engine APIs, v1/v2 session schemas (no UI-only relink fields persisted and no private local paths saved), CueFold `cuefold/1` export, `Cut list v2` / `SRT` exports (unblocked during filename collisions), repeated same-source picks, unused duplicate sources, built-in Classic and Multi-source demos, strict offline CSP, and zero-dependency `dist/TakeSift.html`.
+
+### Known limitations
+- **Equal-duration relinking:** Duration mismatch checks (`0.5s` tolerance) cannot distinguish unrelated recordings that share both identical filename/stem and nearly identical duration without file hashing.
+- **Unicode normalization:** Case-only export collision checks use `.toLowerCase()` on sanitized basenames and do not normalize filesystem-specific Unicode forms (e.g., NFC vs NFD).
+- **Text-only collision recovery:** Reopened sessions without local media attached must attach a uniquely named file under `01 / SOURCES`, select takes from non-colliding sources, or export `Cut list v2`, `CueFold`, or `SRT`.
+
 ## [0.3.0] — 2026-12-23
 
 ### Added

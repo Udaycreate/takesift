@@ -6,7 +6,14 @@
 
 Open the downloaded `TakeSift.html` file in any modern browser and click **Multi-source demo**. No account, installation, server, or paid API required. Your recordings and transcripts never leave your device.
 
-![TakeSift v0.3.0 three-panel multi-recording review interface with word-level diff, warnings, and rough-cut timeline](preview.png)
+![TakeSift v0.3.1 three-panel multi-recording review interface with word-level diff, warnings, and rough-cut timeline](preview.png)
+
+## What's new in v0.3.1
+
+- **Safe multi-recording batch relinking** — adding recordings or transcripts with identical or colliding filenames/stems (for example two `recording.mp4` sources or `take_1.mp4` vs `take-1.mp4`) pauses in an explicit resolution queue instead of silently pairing the wrong file. Batch media relinking now matches by both `fileName` and `captionName` (including v1-upgraded and Classic sessions) and preserves active review rows, selections, trims, notes, and reviewed flags.
+- **Duration-mismatch & shared-filename warnings** — when attaching media to a source with a saved duration, TakeSift flags discrepancies over `0.5s` with `Keep file` / `Detach` (restoring the prior filename and saved duration) and labels duplicate-stem sources with `Shared filename` and source IDs.
+- **Export filename collision guard (including case-only)** — `FFmpeg script`, `FFconcat`, and `FCPXML` block export when distinct selected sources share identical or case-only colliding basenames (e.g. `Recording.MP4` vs `recording.mp4`), naming the colliding sources and keeping repeated same-source picks, unused duplicate sources, and safe exports (`Cut list v2`, `CueFold`, `SRT`) working.
+- **Seamless recovery** — attaching a uniquely named recording file under **01 / SOURCES** updates the source and active take filenames immediately so blocked path-based exports recover without losing review state.
 
 ## What's new in v0.3.0
 
@@ -37,6 +44,16 @@ Open the downloaded `TakeSift.html` file in any modern browser and click **Multi
 | **FFmpeg (`.ffconcat`)** | Verified format | `ffconcat version 1.0` list for recordings sharing compatible codecs and parameters. |
 | **FCPXML 1.9 (`.fcpxml`)** | **Experimental** | Spec-aligned XML with rational frame durations and review markers. Native DaVinci Resolve import has not yet been tested in-app — test on a duplicate project and relink media by filename. |
 
+### Collision recovery
+
+When distinct selected sources resolve to the same basename (or differ only in letter casing, such as `Recording.MP4` vs `recording.mp4`), TakeSift blocks `FFmpeg script`, `FFconcat`, and `FCPXML` so a render or NLE relink cannot silently substitute the wrong recording. To recover without losing selections, trims, or notes:
+
+1. Open **01 / SOURCES** (or click **Open sources** in the timeline warning banner) and replace/attach a uniquely named recording file for one of the listed sources, **or**
+2. Select takes from non-colliding sources, **or**
+3. Export **Cut list v2 (`.json`)**, **CueFold (`.json`)**, or **Subtitles (`.srt`)**, which do not rely on local media basenames and remain available during filename collisions.
+
+Compatibility: v0.2.0 (`version: 1`) and v0.3.x (`version: 2`) session files, CueFold `cuefold/1` exports, both built-in demos (Multi-source and Classic), and the zero-dependency offline `dist/TakeSift.html` bundle remain fully compatible.
+
 ## Keyboard shortcuts
 
 | Key | Action |
@@ -63,7 +80,10 @@ This creates three small test MP4 files in `examples/multi-source/media/` (gitig
 
 - **Text similarity ≠ vocal delivery.** A 100% `Exact transcript match` means the caption tokens match the script tokens in order. It cannot tell a rehearsal from a final performance, detect emotion or pacing, or catch transcription errors. Always listen before publishing.
 - **Heuristic warnings.** Digit checks, conservative spelled-number checks, English + common Hindi/Hinglish negation checks, filler word detection, and repeated-phrase detection help surface review items, but are not infallible semantic checkers.
-- **Existing captions required.** TakeSift v0.3.0 performs no built-in transcription. See [docs/OPTIONAL_TRANSCRIPTION.md](docs/OPTIONAL_TRANSCRIPTION.md) for the planned optional local companion (`faster-whisper` / `whisper.cpp`).
+- **Existing captions required.** TakeSift v0.3.1 performs no built-in transcription. See [docs/OPTIONAL_TRANSCRIPTION.md](docs/OPTIONAL_TRANSCRIPTION.md) for the planned optional local companion (`faster-whisper` / `whisper.cpp`).
+- **Equal-duration & hashless relinking.** Relink safety checks filename/stem uniqueness and `<video>` duration drift (`0.5s` tolerance) without file hashing. Two unrelated recordings with both identical filename/stem and nearly identical duration still rely on explicit user selection and preview.
+- **Unicode filename normalization.** Case-only export collision checks compare sanitized basenames via `.toLowerCase()` and do not normalize filesystem-specific Unicode forms (e.g., NFC vs NFD on macOS).
+- **Text-only collision recovery.** Reopened sessions without attached media have no standalone inline `fileName` editor; recover by attaching a uniquely named file under **01 / SOURCES**, switching to non-colliding takes, or exporting `Cut list v2`, `CueFold`, or `SRT`.
 - **Browser codec support.** Local preview uses your browser's native `<video>` decoder (H.264/AAC MP4, WebM, and WAV work broadly; some camera formats may need transcoding).
 - **Scale limits.** Up to 150 script sections, 40 sources, 3,000 cues per source, and 100 words per line or candidate window.
 - **No automatic cloud/local storage.** Always save your session JSON before refreshing or closing the tab.
@@ -89,4 +109,4 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for engine design details and [
 
 MIT licensed — see [LICENSE](LICENSE).
 
-Developed by Uday Pratap Singh with AI-assisted engineering (earlier versions assisted by OpenAI Codex; v0.3.0 assisted by Google Antigravity / Gemini). No third-party runtime libraries are bundled in `dist/TakeSift.html`.
+Developed by Uday Pratap Singh with AI-assisted engineering (earlier versions assisted by OpenAI Codex; v0.3.0 and v0.3.1 assisted by Google Antigravity / Gemini). No third-party runtime libraries are bundled in `dist/TakeSift.html`.

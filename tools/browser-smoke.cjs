@@ -1,4 +1,4 @@
-// Offline Chromium smoke test for TakeSift v0.3.0. Set CHROME_BIN to override discovery.
+// Offline Chromium smoke test for TakeSift v0.3.1. Set CHROME_BIN to override discovery.
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -79,10 +79,10 @@ async function main() {
       if (r.exceptionDetails) throw Error(r.exceptionDetails.text + " " + (r.exceptionDetails.exception?.description || ""));
       return r.result.value;
     }
-    async function fileInput(selector, files) {
+    async function fileInput(selector, files, nth = 0) {
       const { root } = await call("DOM.getDocument");
-      const { nodeId } = await call("DOM.querySelector", { nodeId: root.nodeId, selector });
-      await call("DOM.setFileInputFiles", { nodeId, files: Array.isArray(files) ? files : [files] });
+      const { nodeIds } = await call("DOM.querySelectorAll", { nodeId: root.nodeId, selector });
+      await call("DOM.setFileInputFiles", { nodeId: nodeIds[nth], files: Array.isArray(files) ? files : [files] });
     }
 
     await call("Page.enable");
@@ -167,14 +167,80 @@ async function main() {
     await until(() => evaluate("document.querySelector('#msg').textContent.includes('upgraded from v1')"), "Legacy v1 session upgraded");
     assert.equal(await evaluate("document.querySelector('#progress').textContent"), "3 / 4 selected");
 
-    // 7. Test responsive mobile viewport (no horizontal overflow)
+    // 7. Classic demo compatibility check
+    await evaluate("document.querySelector('#demo-classic').click()");
+    await until(() => evaluate("document.querySelectorAll('#section-nav .nav-item').length === 4"), "Classic demo loaded");
+    assert.equal(await evaluate("document.querySelector('#progress').textContent"), "0 / 4 selected");
+
+    // 8. Ambiguous relink pause, blocked duplicate exports & recovery (zero FFmpeg needed)
+    const dupSources = [
+      { id: "src_cam_a", name: "Cam A", fileName: "recording.mp4", captionName: "recording.srt", duration: 6, captions: "1\n00:00:00,000 --> 00:00:03,000\nOpening line.\n", enabled: true },
+      { id: "src_cam_b", name: "Cam B", fileName: "recording.mp4", captionName: "recording.srt", duration: 4, captions: "1\n00:00:00,000 --> 00:00:03,000\nClosing line.\n", enabled: true },
+    ];
+    const dupRows = E.rankMulti("Opening line.\nClosing line.", dupSources);
+    const dupPath = path.join(dir, "dup-collision.json");
+    fs.writeFileSync(dupPath, JSON.stringify(E.sessionV2({
+      script: "Opening line.\nClosing line.",
+      sources: dupSources,
+      rows: dupRows,
+      picks: [
+        { sourceId: "src_cam_a", start: 0, end: 3, trimStart: 0.1, trimEnd: 2.9, note: "Keep opener", reviewed: true },
+        { sourceId: "src_cam_b", start: 0, end: 3 },
+      ],
+      current: 0,
+      ui: { filter: "all", activeTakeIndex: 0 },
+    })));
+    const dummyDirA = path.join(dir, "a");
+    const dummyDirB = path.join(dir, "b");
+    fs.mkdirSync(dummyDirA);
+    fs.mkdirSync(dummyDirB);
+    const dummyRec = path.join(dummyDirA, "recording.mp4");
+    const dummyUnique = path.join(dummyDirB, "cam-b.mp4");
+    fs.writeFileSync(dummyRec, "placeholder");
+    fs.writeFileSync(dummyUnique, "placeholder");
+
+    await fileInput("#open-session", dupPath);
+    await until(() => evaluate("document.querySelector('#progress').textContent === '2 / 2 selected'"), "Duplicate session opened");
+    assert.equal(await evaluate("document.querySelector('#export-collision-warn').hidden"), false, "Export collision banner visible");
+
+    // Path-based export blocked while colliding, safe CueFold export still downloads
+    await evaluate("document.querySelector('#export-ffmpeg-script').click()");
+    await until(() => evaluate("document.querySelector('#msg').className === 'error' && document.querySelector('#msg').textContent.includes('filename collision')"), "FFmpeg blocked");
+    assert.equal(fs.existsSync(path.join(dir, "render-rough-cut.txt")), false);
+    await evaluate("document.querySelector('#export-cuefold').click()");
+    await until(() => fs.existsSync(path.join(dir, "takesift-cuefold.json")), "CueFold still exported");
+
+    // Batch-adding identical filename pauses for explicit assignment without clearing picks/notes
+    await fileInput("#add-media", dummyRec);
+    await until(() => evaluate("!document.querySelector('#relink-queue').hidden"), "Relink queue paused ambiguous file");
+    assert.equal(await evaluate("document.querySelectorAll('.pair-pill.paired').length"), 0);
+    assert.equal(await evaluate("document.querySelector('#progress').textContent"), "2 / 2 selected");
+    assert.equal(await evaluate("document.querySelector('#review-note').value"), "Keep opener");
+
+    // Resolve ambiguous relink explicitly to Cam A
+    await evaluate(`(() => {
+      const sel = document.querySelector('#relink-queue .relink-item select');
+      sel.value = 'src_cam_a';
+      sel.dispatchEvent(new Event('change'));
+      document.querySelector('#relink-queue .relink-item button.primary').click();
+    })()`);
+    await until(() => evaluate("document.querySelector('#relink-queue').hidden"), "Relink queue cleared");
+
+    // Recover by attaching uniquely named cam-b.mp4 to Cam B
+    await fileInput("#sources-list .source-row-actions input[type='file']", dummyUnique, 1);
+    await until(() => evaluate("document.querySelector('#export-collision-warn').hidden"), "Collision cleared after recovery");
+    await evaluate("document.querySelector('#export-ffmpeg-script').click()");
+    await until(() => fs.existsSync(path.join(dir, "render-rough-cut.txt")), "FFmpeg recovered");
+    assert.match(fs.readFileSync(path.join(dir, "render-rough-cut.txt"), "utf8"), /-i "recording\.mp4" -i "cam-b\.mp4"/);
+
+    // 9. Test responsive mobile viewport (no horizontal overflow)
     await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await sleep(150);
     const overflow = await evaluate("document.documentElement.scrollWidth > window.innerWidth + 2");
     assert.equal(overflow, false, "Mobile viewport should not overflow horizontally");
 
     assert.equal(consoleErrors.length, 0, "Unexpected browser runtime errors: " + consoleErrors.join("; "));
-    console.log("Offline v0.3.0 browser smoke passed: multi-source demo, ties, diff, trim, v2 save/open, invalid input, v1 upgrade, responsive.");
+    console.log("Offline v0.3.1 browser smoke passed: multi-source & classic demos, ties, diff, trim, v2 save/open, v1 upgrade, ambiguous relink, duplicate export block/recovery, responsive.");
   } finally {
     if (ws) ws.close();
     const exited = new Promise((r) => browser.once("exit", r));

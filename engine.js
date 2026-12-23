@@ -1,6 +1,6 @@
 "use strict";
 const TakeSift = (() => {
-  const VERSION = "0.3.0";
+  const VERSION = "0.3.1";
   const SESSION_LIMIT = 16000000;
   const MAX_SCRIPT_CHARS = 200000;
   const MAX_CAPTIONS_CHARS = 2000000;
@@ -189,6 +189,154 @@ const TakeSift = (() => {
       .toLowerCase()
       .replace(/[_\s-]+/g, "-")
       .replace(/^-+|-+$/g, "");
+  }
+
+  // Safe batch pairing for media and caption files against existing sources.
+  // Fails closed on duplicate source stems, duplicate batch stems, or target collisions
+  // so users explicitly resolve ambiguity instead of getting silent wrong-source links.
+  function planBatchPairing(files, sources, kind = "media") {
+    if (kind !== "media" && kind !== "captions") {
+      throw Error("Pairing kind must be 'media' or 'captions'.");
+    }
+    const list = Array.isArray(files) ? files : [];
+    const srcList = Array.isArray(sources) ? sources : [];
+
+    const hasFlag = (s, type) =>
+      type === "media"
+        ? (typeof s.hasMedia === "boolean" ? s.hasMedia : Boolean(s.url))
+        : (typeof s.hasCaptions === "boolean" ? s.hasCaptions : Boolean(s.captions && String(s.captions).trim()));
+
+    const eligible = srcList
+      .filter((s) => s && typeof s === "object" && !hasFlag(s, kind))
+      .map((s) => ({
+        sourceId: s.id,
+        name: s.name || s.id,
+        fileName: safeBasename(s.fileName || "", ""),
+        captionName: safeBasename(s.captionName || "", ""),
+        fileStem: s.fileName ? stemOf(s.fileName) : "",
+        captionStem: s.captionName ? stemOf(s.captionName) : "",
+        duration: Number.isFinite(s.duration) && s.duration > 0 ? s.duration : null,
+        cueCount: Number.isInteger(s.cueCount) ? s.cueCount : 0,
+      }));
+
+    const stemCounts = new Map();
+    const preparedFiles = list.map((f, fileIndex) => {
+      const rawName = typeof f === "string" ? f : (f && typeof f.name === "string" ? f.name : "");
+      const fileName = safeBasename(rawName, "file");
+      const exactBase = fileName.toLowerCase();
+      const stem = stemOf(fileName);
+      if (stem) stemCounts.set(stem, (stemCounts.get(stem) || 0) + 1);
+      return { fileIndex, fileName, exactBase, stem };
+    });
+
+    function matchCandidates(pf) {
+      if (!pf.stem) return [];
+      const matches = [];
+      for (const s of eligible) {
+        let matchType = null;
+        if (kind === "media") {
+          if (s.fileName && s.fileName.toLowerCase() === pf.exactBase) matchType = "exact_filename";
+          else if (s.fileStem && s.fileStem === pf.stem) matchType = "filename_stem";
+          else if (s.captionStem && s.captionStem === pf.stem) matchType = "caption_stem";
+        } else {
+          if (s.captionName && s.captionName.toLowerCase() === pf.exactBase) matchType = "exact_filename";
+          else if (s.captionStem && s.captionStem === pf.stem) matchType = "caption_stem";
+          else if (s.fileStem && s.fileStem === pf.stem) matchType = "filename_stem";
+        }
+        if (matchType) {
+          matches.push({
+            sourceId: s.sourceId,
+            name: s.name,
+            fileName: s.fileName,
+            captionName: s.captionName,
+            duration: s.duration,
+            cueCount: s.cueCount,
+            matchType,
+          });
+        }
+      }
+      return matches;
+    }
+
+    const paired = [];
+    const unmatched = [];
+    const ambiguous = [];
+
+    for (const pf of preparedFiles) {
+      const candidates = matchCandidates(pf);
+      if (!candidates.length) {
+        unmatched.push({ fileIndex: pf.fileIndex, fileName: pf.fileName, stem: pf.stem });
+        continue;
+      }
+      const batchCollides = pf.stem && (stemCounts.get(pf.stem) || 0) > 1;
+      if (batchCollides) {
+        ambiguous.push({
+          fileIndex: pf.fileIndex,
+          fileName: pf.fileName,
+          stem: pf.stem,
+          reason: "duplicate_batch_stem",
+          candidates,
+        });
+      } else if (candidates.length > 1) {
+        ambiguous.push({
+          fileIndex: pf.fileIndex,
+          fileName: pf.fileName,
+          stem: pf.stem,
+          reason: "duplicate_source_stem",
+          candidates,
+        });
+      } else {
+        paired.push({
+          fileIndex: pf.fileIndex,
+          fileName: pf.fileName,
+          stem: pf.stem,
+          sourceId: candidates[0].sourceId,
+          matchType: candidates[0].matchType,
+          candidate: candidates[0],
+        });
+      }
+    }
+
+    // Fail closed if two files with different stems target the same source
+    // (for example, a source whose fileName and captionName have different stems).
+    const targetCounts = new Map();
+    for (const p of paired) {
+      targetCounts.set(p.sourceId, (targetCounts.get(p.sourceId) || 0) + 1);
+    }
+    const finalPaired = [];
+    for (const p of paired) {
+      if ((targetCounts.get(p.sourceId) || 0) > 1) {
+        ambiguous.push({
+          fileIndex: p.fileIndex,
+          fileName: p.fileName,
+          stem: p.stem,
+          reason: "source_collision",
+          candidates: [p.candidate],
+        });
+      } else {
+        const { candidate, ...clean } = p;
+        finalPaired.push(clean);
+      }
+    }
+
+    return { paired: finalPaired, unmatched, ambiguous };
+  }
+
+  function checkDurationMismatch(expectedDuration, actualDuration, options = {}) {
+    const toleranceSec = options.toleranceSec ?? 0.5;
+    if (
+      !Number.isFinite(expectedDuration) || expectedDuration <= 0 ||
+      !Number.isFinite(actualDuration) || actualDuration <= 0
+    ) {
+      return null;
+    }
+    const diff = actualDuration - expectedDuration;
+    if (Math.abs(diff) <= toleranceSec) return null;
+    return {
+      expected: clampSec(expectedDuration),
+      actual: clampSec(actualDuration),
+      diff: clampSec(diff),
+    };
   }
 
   function detectFillers(rawTokens) {
@@ -705,7 +853,7 @@ const TakeSift = (() => {
         candidateId: resolved.take.candidateId || candidateId(resolved.sourceId || "src_1", resolved.start, resolved.end),
         sourceId: resolved.sourceId || "src_1",
         sourceName: resolved.take.sourceName || srcMeta?.name || resolved.sourceId || "Source 1",
-        fileName: resolved.take.fileName || safeBasename(srcMeta?.fileName, (resolved.sourceId || "source") + ".mp4"),
+        fileName: safeBasename(srcMeta?.fileName || resolved.take.fileName, (resolved.sourceId || "source") + ".mp4"),
         start: startMs / 1000,
         end: endMs / 1000,
         originalStart: resolved.originalStart,
@@ -836,8 +984,72 @@ const TakeSift = (() => {
     return safeBasename(fileName, "source.mp4").replace(/'/g, "'\\''");
   }
 
-  function exportFFconcat(clips) {
+  // Detect distinct selected sources that resolve to identical or case-only colliding basenames.
+  // Repeated picks from the same sourceId and unused duplicate sources are never flagged.
+  function findExportFilenameCollisions(clips, sources = []) {
+    if (!Array.isArray(clips) || !clips.length) return [];
+    const sourceMap = new Map(
+      (Array.isArray(sources) ? sources : [])
+        .filter((s) => s && typeof s === "object" && s.id)
+        .map((s) => [s.id, s]),
+    );
+    const seenSources = new Map();
+    for (const c of clips) {
+      if (!c || typeof c !== "object") continue;
+      const sourceId = c.sourceId || "src_1";
+      if (seenSources.has(sourceId)) continue;
+      const srcMeta = sourceMap.get(sourceId);
+      const fileName = safeBasename(c.fileName || srcMeta?.fileName, sourceId + ".mp4");
+      seenSources.set(sourceId, {
+        sourceId,
+        sourceName: c.sourceName || srcMeta?.name || sourceId,
+        fileName,
+      });
+    }
+    const byKey = new Map();
+    for (const entry of seenSources.values()) {
+      const key = entry.fileName.toLowerCase();
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(entry);
+    }
+    const collisions = [];
+    for (const [key, group] of byKey) {
+      if (group.length < 2) continue;
+      const fileNames = [...new Set(group.map((g) => g.fileName))];
+      collisions.push({
+        key,
+        caseOnly: fileNames.length > 1,
+        fileNames,
+        sources: group,
+      });
+    }
+    return collisions;
+  }
+
+  function formatExportCollisionMessage(collisions, formatLabel = "this format") {
+    const hasCaseOnly = collisions.some((c) => c.caseOnly);
+    const details = collisions
+      .map((c) => c.sources.map((s) => `${s.sourceName} (${s.sourceId}: "${s.fileName}")`).join(", "))
+      .join(" | ");
+    const kind = hasCaseOnly
+      ? "case-only or identical filename collision"
+      : "identical filename collision";
+    const note = hasCaseOnly ? " (collides on case-insensitive filesystems)" : "";
+    return `Cannot export ${formatLabel}: ${kind} across distinct selected sources — ${details}${note}. Rename and attach uniquely named recording files under 01 / SOURCES, select takes from non-colliding sources, or export Cut list v2 JSON, CueFold JSON, or SRT.`;
+  }
+
+  function assertNoExportFilenameCollisions(clips, formatLabel, sources = []) {
+    const collisions = findExportFilenameCollisions(clips, sources);
+    if (!collisions.length) return;
+    const err = Error(formatExportCollisionMessage(collisions, formatLabel));
+    err.code = "EXPORT_FILENAME_COLLISION";
+    err.collisions = collisions;
+    throw err;
+  }
+
+  function exportFFconcat(clips, sources = []) {
     if (!clips.length) throw Error("No selected clips to export.");
+    assertNoExportFilenameCollisions(clips, "FFconcat", sources);
     const uniqueSources = new Set(clips.map((c) => c.sourceId));
     return (
       "ffconcat version 1.0\n" +
@@ -856,6 +1068,7 @@ const TakeSift = (() => {
 
   function exportFFmpegScript(clips, options = {}) {
     if (!clips.length) throw Error("No selected clips to export.");
+    assertNoExportFilenameCollisions(clips, "FFmpeg script", options.sources || []);
     const width = options.width ?? 1920;
     const height = options.height ?? 1080;
     const fps = options.fps ?? 30;
@@ -888,7 +1101,7 @@ const TakeSift = (() => {
     });
     const filter = `${chains.join("; ")}; ${concatPairs.join("")}concat=n=${clips.length}:v=1:a=1[outv][outa]`;
     return [
-      "# TakeSift v0.3.0 — Multi-source FFmpeg rough-cut command",
+      "# TakeSift v0.3.1 — Multi-source FFmpeg rough-cut command",
       "# Run in the folder containing your source recordings.",
       "# Keeps originals untouched. Adjust width, height, and fps if needed.",
       `ffmpeg -y ${inputs} -filter_complex "${filter}" -map "[outv]" -map "[outa]" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -movflags +faststart "${output}"`,
@@ -917,6 +1130,7 @@ const TakeSift = (() => {
   // Verified for XML structure and rational math; native NLE import requires user verification.
   function exportFCPXML(clips, sources = [], options = {}) {
     if (!clips.length) throw Error("No selected clips to export.");
+    assertNoExportFilenameCollisions(clips, "FCPXML", sources);
     const fpsKey = String(options.fps || "30");
     const fpsInfo = SUPPORTED_FPS[fpsKey];
     if (!fpsInfo) throw Error("Unsupported frame rate: " + fpsKey);
@@ -1222,6 +1436,10 @@ const TakeSift = (() => {
     sanitizeId,
     safeBasename,
     stemOf,
+    planBatchPairing,
+    checkDurationMismatch,
+    findExportFilenameCollisions,
+    formatExportCollisionMessage,
     rank,
     rankMulti,
     resolveSelection,

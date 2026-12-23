@@ -108,3 +108,118 @@ test("FCPXML 1.9 export generates well-formed structure with rational frame math
 
   assert.throws(() => E.exportFCPXML(clips, D.multi.sources, { fps: "12" }), /Unsupported/);
 });
+
+test("blocks FFconcat, FFmpeg script, and FCPXML on identical filenames while keeping safe exports working", () => {
+  const sources = [
+    { id: "src_cam_a", name: "Cam A", fileName: "recording.mp4", duration: 10, captions: "1\n00:00:00,000 --> 00:00:03,000\nLine one.\n" },
+    { id: "src_cam_b", name: "Cam B", fileName: "recording.mp4", duration: 10, captions: "1\n00:00:00,000 --> 00:00:03,000\nLine two.\n" },
+  ];
+  const rows = E.rankMulti("Line one.\nLine two.", sources);
+  const picks = [
+    { sourceId: "src_cam_a", start: 0, end: 3 },
+    { sourceId: "src_cam_b", start: 0, end: 3 },
+  ];
+  const clips = E.planMulti(rows, picks, sources);
+
+  const collisions = E.findExportFilenameCollisions(clips, sources);
+  assert.equal(collisions.length, 1);
+  assert.equal(collisions[0].caseOnly, false);
+  assert.deepEqual(collisions[0].sources.map((s) => s.sourceId), ["src_cam_a", "src_cam_b"]);
+
+  for (const fn of [
+    () => E.exportFFconcat(clips, sources),
+    () => E.exportFFmpegScript(clips, { sources }),
+    () => E.exportFCPXML(clips, sources),
+  ]) {
+    assert.throws(fn, (err) => {
+      assert.equal(err.code, "EXPORT_FILENAME_COLLISION");
+      assert.match(err.message, /Cam A \(src_cam_a: "recording\.mp4"\)/);
+      assert.match(err.message, /Cam B \(src_cam_b: "recording\.mp4"\)/);
+      assert.match(err.message, /01 \/ SOURCES/);
+      assert.match(err.message, /Cut list v2 JSON, CueFold JSON, or SRT/);
+      return true;
+    });
+  }
+
+  // Safe exports still work and preserve distinct source identity.
+  const cutList = E.exportCutListV2(clips, sources);
+  assert.equal(cutList.sources.length, 2);
+  assert.deepEqual(cutList.clips.map((c) => c.sourceId), ["src_cam_a", "src_cam_b"]);
+  const cf = E.exportCueFold(clips);
+  assert.equal(cf.format, "cuefold/1");
+  assert.equal(cf.notes.length, 2);
+  assert.equal(E.parse(E.exportSRT(clips)).length, 2);
+});
+
+test("blocks affected exports on case-only filename collisions", () => {
+  const sources = [
+    { id: "src_a", name: "Studio A", fileName: "Recording.MP4", duration: 10, captions: "1\n00:00:00,000 --> 00:00:03,000\nAlpha line.\n" },
+    { id: "src_b", name: "Studio B", fileName: "recording.mp4", duration: 10, captions: "1\n00:00:00,000 --> 00:00:03,000\nBeta line.\n" },
+  ];
+  const rows = E.rankMulti("Alpha line.\nBeta line.", sources);
+  const clips = E.planMulti(
+    rows,
+    [{ sourceId: "src_a", start: 0, end: 3 }, { sourceId: "src_b", start: 0, end: 3 }],
+    sources,
+  );
+  const collisions = E.findExportFilenameCollisions(clips, sources);
+  assert.equal(collisions.length, 1);
+  assert.equal(collisions[0].caseOnly, true);
+  assert.deepEqual(collisions[0].fileNames, ["Recording.MP4", "recording.mp4"]);
+
+  assert.throws(() => E.exportFFmpegScript(clips, { sources }), /case-only/i);
+  assert.throws(() => E.exportFFconcat(clips, sources), /case-only/i);
+  assert.throws(() => E.exportFCPXML(clips, sources), /case-only/i);
+});
+
+test("repeated same-source picks and unused duplicate sources do not block exports", () => {
+  const sources = [
+    {
+      id: "src_a",
+      name: "Cam A",
+      fileName: "recording.mp4",
+      duration: 12,
+      captions: "1\n00:00:00,000 --> 00:00:03,000\nLine one.\n\n2\n00:00:04,000 --> 00:00:07,000\nLine two.\n",
+    },
+    {
+      id: "src_b_unused",
+      name: "Cam B Unused",
+      fileName: "recording.mp4",
+      duration: 12,
+      captions: "1\n00:00:00,000 --> 00:00:03,000\nUnused take.\n",
+    },
+  ];
+  const rows = E.rankMulti("Line one.\nLine two.", sources);
+  const clips = E.planMulti(
+    rows,
+    [{ sourceId: "src_a", start: 0, end: 3 }, { sourceId: "src_a", start: 4, end: 7 }],
+    sources,
+  );
+  assert.deepEqual(E.findExportFilenameCollisions(clips, sources), []);
+  assert.match(E.exportFFconcat(clips, sources), /file 'recording\.mp4'/);
+  assert.match(E.exportFFmpegScript(clips, { sources }), /concat=n=2:v=1:a=1/);
+  assert.match(E.exportFCPXML(clips, sources), /src="file:\/\/\/recording\.mp4"/);
+});
+
+test("renaming a colliding source fileName recovers path-based exports cleanly via planMulti", () => {
+  const sources = [
+    { id: "src_a", name: "Cam A", fileName: "recording.mp4", duration: 10, captions: "1\n00:00:00,000 --> 00:00:03,000\nLine one.\n" },
+    { id: "src_b", name: "Cam B", fileName: "recording.mp4", duration: 10, captions: "1\n00:00:00,000 --> 00:00:03,000\nLine two.\n" },
+  ];
+  const rows = E.rankMulti("Line one.\nLine two.", sources);
+  const picks = [
+    { sourceId: "src_a", start: 0, end: 3 },
+    { sourceId: "src_b", start: 0, end: 3 },
+  ];
+  assert.equal(E.findExportFilenameCollisions(E.planMulti(rows, picks, sources), sources).length, 1);
+
+  // User attaches a uniquely named recording file to Cam B (stale take.fileName still says recording.mp4).
+  const updatedSources = [sources[0], { ...sources[1], fileName: "cam-b.mp4" }];
+  const recoveredClips = E.planMulti(rows, picks, updatedSources);
+  assert.deepEqual(E.findExportFilenameCollisions(recoveredClips, updatedSources), []);
+  assert.match(E.exportFFconcat(recoveredClips, updatedSources), /file 'cam-b\.mp4'/);
+  assert.match(E.exportFFmpegScript(recoveredClips, { sources: updatedSources }), /-i "recording\.mp4" -i "cam-b\.mp4"/);
+  const xml = E.exportFCPXML(recoveredClips, updatedSources);
+  assert.match(xml, /src="file:\/\/\/recording\.mp4"/);
+  assert.match(xml, /src="file:\/\/\/cam-b\.mp4"/);
+});

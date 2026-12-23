@@ -1,4 +1,4 @@
-# TakeSift v0.3.0 Architecture
+# TakeSift v0.3.1 Architecture
 
 TakeSift is intentionally built as a zero-dependency, offline-first browser application with a pure JavaScript engine that runs identically in Node.js (for unit tests and automation) and in the standalone HTML bundle (`dist/TakeSift.html`).
 
@@ -18,7 +18,7 @@ tools/
 examples/
   script.txt, takes.srt   Classic v0.2.0 single-recording fixtures
   multi-source/           3-recording fictional demo & expected outputs
-*.test.js                 Node built-in test runner suites (40 tests)
+*.test.js                 Node built-in test runner suites (55 tests)
 ```
 
 ## Core invariants
@@ -27,7 +27,7 @@ examples/
 2. **Per-source overlap checking** — `overlaps(a, b)` rejects temporal overlap only when both items belong to the same `sourceId` (or when `sourceId` is absent in legacy v0.2.0 mode).
 3. **Integer millisecond timeline math** — `planMulti()` computes `timelineStartMs` / `timelineEndMs` using integer milliseconds to eliminate floating-point drift across concatenated clips and CueFold exports.
 4. **Comparison-only normalization** — `HINGLISH_MAP` normalizes Roman/Devanagari tokens strictly during comparison and negation checks. Original script and caption strings are never mutated.
-5. **Fail-closed sessions & exports** — Both `restoreSession()` (v1 & v2) and `planMulti()` validate schemas, reject unknown extra fields (preventing accidental private path leaks), enforce bounds against known recording durations, and block incomplete exports.
+5. **Fail-closed relinking, exports & sessions** — `planBatchPairing()` pauses ambiguous duplicate/colliding filenames and stems for explicit user assignment, `checkDurationMismatch()` catches duration drift during local metadata probing, `findExportFilenameCollisions()` blocks `FFconcat`/`FFmpeg script`/`FCPXML` on identical and case-only colliding basenames across distinct selected sources (leaving `Cut list v2`, `CueFold`, and `SRT` unblocked), and both `restoreSession()` (v1 & v2) and `planMulti()` validate schemas, reject unknown extra fields (preventing accidental private path leaks), enforce bounds against known recording durations, and block incomplete exports.
 6. **Strict offline CSP & XSS safety** — `index.html` enforces `default-src 'none'` with only inline styles/scripts and `media-src blob:`. All caption/script content is rendered exclusively via `textContent`.
 
 ## Data flow
@@ -50,4 +50,4 @@ flowchart LR
 
 ## Interoperability with CueFold
 
-CueFold's legacy TakeSift array importer rejects overlapping source timestamp ranges globally. To support multi-recording projects cleanly without breaking existing CueFold versions, TakeSift v0.3.0 exports `cuefold/1` JSON (`{ format: "cuefold/1", notes: [{ start, end, text }] }`) with sequential timeline-relative integer milliseconds. This format is verified directly against CueFold's `cuefold.js` parser in `export.test.js`.
+CueFold's legacy TakeSift array importer rejects overlapping source timestamp ranges globally. To support multi-recording projects cleanly without breaking existing CueFold versions, TakeSift v0.3.1 exports `cuefold/1` JSON (`{ format: "cuefold/1", notes: [{ start, end, text }] }`) with sequential timeline-relative integer milliseconds. This format is verified directly against CueFold's `cuefold.js` parser in `export.test.js`.

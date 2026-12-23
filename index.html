@@ -7,14 +7,14 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src blob:"
   />
-  <title>TakeSift v0.3.0 • Multi-Recording Editing Assistant</title>
+  <title>TakeSift v0.3.1 • Multi-Recording Editing Assistant</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="app-header">
     <div class="brand">
       <b><i>◩</i> TakeSift</b>
-      <span class="ver">v0.3.0</span>
+      <span class="ver">v0.3.1</span>
     </div>
     <div class="header-actions">
       <button id="demo-multi" class="btn-ghost" title="Load 3-recording fictional demo">Multi-source demo</button>
@@ -64,8 +64,9 @@
             <button type="button" id="add-blank-source">+ Paste transcript</button>
           </div>
           <p class="helper">
-            Files with matching names (e.g. <code>camA.mp4</code> &amp; <code>camA.srt</code>) pair automatically. You can manually re-pair, rename, replace, or remove any source.
+            Files with matching names (e.g. <code>camA.mp4</code> &amp; <code>camA.srt</code>) pair automatically when unambiguous. Identical or colliding filenames/stems pause for your explicit choice.
           </p>
+          <div id="relink-queue" class="relink-queue" hidden aria-live="polite"></div>
           <div id="sources-list" class="sources-list"></div>
         </div>
       </div>
@@ -80,6 +81,7 @@
       <div class="review-topbar">
         <span class="step-label">02 / REVIEW</span>
         <div class="review-stats">
+          <button type="button" id="relink-pending-btn" class="stat-pill warn" hidden>0 relinks to resolve</button>
           <span id="progress" class="stat-pill">0 / 0 selected</span>
           <span id="warnings-count" class="stat-pill warn" hidden>0 warnings</span>
           <span id="missing-count" class="stat-pill danger" hidden>0 missing</span>
@@ -123,6 +125,7 @@
                 <input type="file" id="reconnect-media" accept="video/*,audio/*" />
               </label>
             </div>
+            <div id="player-warning" class="player-warning" hidden role="alert"></div>
             <video id="video" controls playsinline preload="metadata"></video>
             <div id="player-placeholder" class="player-placeholder">
               <span id="placeholder-text">Attach the recording to preview video &amp; audio locally. Text comparison works without media.</span>
@@ -218,6 +221,8 @@
 
         <div id="timeline-track" class="timeline-track" role="list" aria-label="Selected clips in script order"></div>
 
+        <div id="export-collision-warn" class="export-collision-warn" hidden role="alert"></div>
+
         <div class="export-bar">
           <div class="export-group">
             <span class="label-sm">EXPORT</span>
@@ -245,7 +250,7 @@
     </section>
 
     <footer>
-      TakeSift v0.3.0 · Runs locally in your browser · No recordings or file paths are ever saved in session files or cut lists.
+      TakeSift v0.3.1 · Runs locally in your browser · No recordings or file paths are ever saved in session files or cut lists.
     </footer>
   </main>
 
