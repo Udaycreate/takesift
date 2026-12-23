@@ -1,8 +1,4 @@
 node_modules/
-*.mp4
-*.mov
-*.wav
-*.ffconcat
-*.webm
-.env*
-
+*.log
+.DS_Store
+examples/multi-source/media/

@@ -1,50 +1,92 @@
 # TakeSift
 
-Turn repeated readings into a rough cut. Give TakeSift your script and timed captions from one recording. Compare the takes for each line, listen to the recording locally, then export your choices in script order.
+**Multi-recording video editing assistant** — turn repeated takes across multiple recordings into a reviewed rough cut, synchronized subtitles, and an FFmpeg render command, completely offline in your browser.
 
-**[Download TakeSift.html](https://github.com/Udaycreate/takesift/releases/latest/download/TakeSift.html)** · [Source bundle](dist/TakeSift.html) · [Example captions](examples/takes.srt)  [Try in your browser](https://udaycreate.github.io/takesift/#takesift).
+**[Download TakeSift.html](https://github.com/Udaycreate/takesift/releases/latest/download/TakeSift.html)** · [Try in your browser](https://udaycreate.github.io/takesift/#takesift) · [Source bundle](dist/TakeSift.html) · [Multi-source demo](examples/multi-source/) · [Companion: CueFold](https://github.com/Udaycreate/cuefold)
 
-Open the downloaded file in a modern browser and click **Load example**. The fictional library announcement has two identical openings. On line 2, a take changes 12 books to 20. On line 3, a missing “don't” reverses the meaning. The example is text only.
+Open the downloaded `TakeSift.html` file in any modern browser and click **Multi-source demo**. No account, installation, server, or paid API required. Your recordings and transcripts never leave your device.
 
-![TakeSift showing two readings of a library rule and flagging a changed number](preview.png)
+![TakeSift v0.3.0 three-panel multi-recording review interface with word-level diff, warnings, and rough-cut timeline](preview.png)
 
-## Use your own material
+## What's new in v0.3.0
 
-1. Paste a script with one short section per line. Open the corresponding UTF-8 SRT or WebVTT captions in time order. Use the same zero point for both the recording and captions.
-2. Optionally attach the recording for local preview. Click **Find takes**. The app uses your existing captions and does no transcription.
-3. Select each line, listen to candidate takes and pick one. Clear a pick to reuse its range elsewhere. If nothing matches, split the line or correct the captions. Editing inputs clears selections.
-4. Use **Save session** to download a versioned JSON file before closing or refreshing. **Open session** restores the script, captions, picks and current line after validation. Attach the original recording again under **Script & timed captions** to preview takes. Recordings and file paths are never saved in the session.
-5. Export the cut list JSON for CueFold or an FFconcat list for FFmpeg when every line has a pick. Session files and cut lists contain private script or caption text and timings. Keep them secure and review them before sharing. The app has no network dependencies or automatic session storage.
+- **Multiple recordings & transcript pairing** — import multiple video/audio files and SRT/WebVTT transcripts with automatic filename-stem pairing, manual caption swapping, renaming, enable/disable toggles, duration display, and independent per-source playback.
+- **Cross-recording candidate matching** — treats identical timestamps from different recordings as separate candidates (`sourceId_startMs_endMs`) while preventing accidental overlapping selections within the same recording.
+- **Detailed word-level diff & honest evidence** — Levenshtein alignment highlights missing, extra, and changed words inline, alongside digit/spelled-number checks, English + Hindi/Hinglish negation checks, filler word detection, repeated-phrase/false-start flags, and split-cue matching.
+- **Three-panel studio workspace + rough-cut timeline** — script sections (left), preview/diff/boundary trimming/editorial notes (center), alternative takes across all sources (right), and a proportional color-coded timeline with sequential multi-source rough-cut playback (bottom).
+- **Session v2 save & restore (plus v1 upgrade)** — saves script, transcripts, source metadata, selected ranges, custom In/Out trims, editorial notes, and review flags without embedding recordings or private file paths. Legacy v0.2.0 session files open and upgrade seamlessly.
+- **Multi-source exports & CueFold compatibility** — exports versioned cut list v2 JSON, CueFold-native `cuefold/1` JSON (safe for identical source timestamps across recordings), synchronized spoken-text SRT, FFconcat, a multi-source FFmpeg `filter_complex` command, and experimental FCPXML 1.9 for DaVinci Resolve / Final Cut Pro.
 
-## Render a draft
+## Quick start
 
-Place the exported `takes.ffconcat` alongside a copy of the original named `source.mp4`. For a file with one audio and one video track starting at zero, run this in that directory with FFmpeg installed.
+1. **Try without files:** click **Multi-source demo** (3 fictional recordings, 6 sections) or **Classic demo** (v0.2.0 library announcement).
+2. **Add your own sources:** expand **01 / SOURCES**, paste your script (one section per line), then add multiple recordings and corresponding UTF-8 SRT or WebVTT transcripts. Matching filenames (`camA.mp4` + `camA.srt`) pair automatically.
+3. **Find takes:** click **Find takes across sources →**.
+4. **Review & refine:** navigate sections (`J`/`K` or arrows), inspect word diffs and warnings, preview takes (`Space`), select takes (`C`), adjust In/Out boundaries, and add editorial notes.
+5. **Save & continue later:** use **Save session** to download `takesift-session.json` before closing or refreshing. Reconnect recordings after reopening to resume playback.
+6. **Export your rough cut:** once every section has a selection, use the export bar at the bottom.
+
+## Exports
+
+| Format | Status | Notes |
+| --- | --- | --- |
+| **Cut list v2 (`.json`)** | Verified | `takesift/cut-list` v2 preserving `sourceId`, `fileName`, `start`, `end`, `timelineStart`, `timelineEnd`, `score`, `flags`, trims, and notes. Contains no local filesystem paths. |
+| **CueFold (`.json`)** | Verified against CueFold `cuefold.js` | Native `cuefold/1` JSON with timeline-relative integer milliseconds. Works safely even when clips share identical timestamps across different recordings. |
+| **Subtitles (`.srt`)** | Verified | Assembled rough-cut SRT using the selected **spoken text** at timeline positions. |
+| **FFmpeg script (`.txt`)** | Verified with FFmpeg 9.1 | Exact `filter_complex` command (`trim`/`atrim`/`concat`) handling multiple sources, mixed frame rates, and mixed resolutions. |
+| **FFmpeg (`.ffconcat`)** | Verified format | `ffconcat version 1.0` list for recordings sharing compatible codecs and parameters. |
+| **FCPXML 1.9 (`.fcpxml`)** | **Experimental** | Spec-aligned XML with rational frame durations and review markers. Native DaVinci Resolve import has not yet been tested in-app — test on a duplicate project and relink media by filename. |
+
+## Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `J` / `↓` | Next script section |
+| `K` / `↑` | Previous script section |
+| `]` / `[` | Next / previous candidate take |
+| `Space` | Play / pause active take |
+| `C` | Choose / clear active take |
+| `P` | Play assembled rough cut across sources |
+| `?` | Toggle shortcuts dialog |
+
+## Optional local synthetic demo media
+
+The built-in demo works immediately with text only. If you have FFmpeg installed and want to test real video playback, rough-cut switching, and FFmpeg rendering locally:
 
 ```sh
-ffmpeg -copyts -segment_time_metadata 1 -f concat -safe 1 -i takes.ffconcat -vf "select=concatdec_select" -af "aselect=concatdec_select" -fps_mode vfr -c:v libx264 -c:a aac rough.mp4
+node tools/generate-demo-media.js
 ```
 
-The filters discard extra frames decoded around seek points. Stream copying can leak neighbouring footage. Check the first and last words of each cut. Subtitle boundaries and browser preview stops are approximate. Keep the original.
+This creates three small test MP4 files in `examples/multi-source/media/` (gitignored) matching `studio-main.srt`, `studio-pickup.srt`, and `desk-voiceover.srt`.
 
-## How matching works
+## Honest boundaries & limitations
 
-TakeSift joins up to four adjacent captions across gaps of at most 1.5 seconds. It shortlists up to 160 ranges per line using shared distinct tokens relative to combined length. It scores ordered word matches using twice the longest common subsequence length divided by the combined word count. It keeps up to eight non-overlapping alternatives above or at 45%. A score is a text similarity measure. It cannot tell a rehearsal from a final performance.
+- **Text similarity ≠ vocal delivery.** A 100% `Exact transcript match` means the caption tokens match the script tokens in order. It cannot tell a rehearsal from a final performance, detect emotion or pacing, or catch transcription errors. Always listen before publishing.
+- **Heuristic warnings.** Digit checks, conservative spelled-number checks, English + common Hindi/Hinglish negation checks, filler word detection, and repeated-phrase detection help surface review items, but are not infallible semantic checkers.
+- **Existing captions required.** TakeSift v0.3.0 performs no built-in transcription. See [docs/OPTIONAL_TRANSCRIPTION.md](docs/OPTIONAL_TRANSCRIPTION.md) for the planned optional local companion (`faster-whisper` / `whisper.cpp`).
+- **Browser codec support.** Local preview uses your browser's native `<video>` decoder (H.264/AAC MP4, WebM, and WAV work broadly; some camera formats may need transcoding).
+- **Scale limits.** Up to 150 script sections, 40 sources, 3,000 cues per source, and 100 words per line or candidate window.
+- **No automatic cloud/local storage.** Always save your session JSON before refreshing or closing the tab.
 
-Digit and English negation checks are heuristics. Spelled-out numbers, changed meaning, speaker changes and transcription errors can slip through. Text without word spaces has limited matching support. Use up to 150 lines, 3,000 cues and 100 tokens per line or candidate. Every line needs a pick and picks cannot overlap. This first version handles one recording at a time.
+## Develop & test
 
-## Develop
-
-Use Node.js 22 or later. No package install required.
+Requires **Node.js 22+**. Zero npm dependencies.
 
 ```sh
 node --test
 node build.js
 ```
 
-For an optional offline browser smoke test, run `node tools/browser-smoke.cjs` after building. It uses Chrome or Edge on Windows, or the Chromium executable specified by `CHROME_BIN`. It opens the standalone file with a temporary browser profile and checks partial session saving, invalid input handling and recording detachment.
+Optional headless Chromium offline smoke test (requires Chrome, Edge, or `CHROME_BIN`):
 
-Edit `engine.js`, `app.js`, `index.html` or `style.css`, then rebuild and commit `dist/TakeSift.html`. For a browser smoke test, open the build and choose takes beginning at 35, 20, 25 and 40 seconds in the example. Expect a 12.80-second cut in that order. Check that the number and negation warnings appear and the exported JSON retains both the script and spoken text.
+```sh
+node tools/browser-smoke.cjs
+```
 
-Bug reports and pull requests are welcome. Please include a minimal invented caption sample, the expected result and what happened. Keep private recordings and transcripts out of issues.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for engine design details and [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
 
-MIT licensed. Developed with assistance from OpenAI Codex.
+## Acknowledgments & license
+
+MIT licensed — see [LICENSE](LICENSE).
+
+Developed by Uday Pratap Singh with AI-assisted engineering (earlier versions assisted by OpenAI Codex; v0.3.0 assisted by Google Antigravity / Gemini). No third-party runtime libraries are bundled in `dist/TakeSift.html`.
