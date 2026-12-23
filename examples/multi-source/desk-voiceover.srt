@@ -1,0 +1,15 @@
+1
+00:00:00,500 --> 00:00:04,000
+Smart inverters switch over in less than 30 milliseconds.
+
+2
+00:00:05,000 --> 00:00:08,700
+Communities track daily solar output on a simple wall display.
+
+3
+00:00:09,600 --> 00:00:11,400
+Clean backup power works best.
+
+4
+00:00:12,000 --> 00:00:15,600
+Clean backup power works best when neighbors plan it together.

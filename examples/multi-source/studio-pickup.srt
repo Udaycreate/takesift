@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:03,600
+Solar microgrids keep local lights on when the main grid fails.
+
+2
+00:00:04,800 --> 00:00:08,300
+One shared battery can power 12 households through the night.
+
+3
+00:00:09,400 --> 00:00:12,900
+You don't need diesel generators for short evening outages.
+
+4
+00:00:14,000 --> 00:00:17,500
+Smart inverters switch over in less than 13 milliseconds.
+
+5
+00:00:18,200 --> 00:00:21,800
+Communities track daily solar output on a simple phone display.

@@ -1,0 +1,35 @@
+{
+  "format": "cuefold/1",
+  "notes": [
+    {
+      "start": 0,
+      "end": 3600,
+      "text": "Solar microgrids keep local lights on when the main grid fails."
+    },
+    {
+      "start": 3600,
+      "end": 7100,
+      "text": "One shared battery can power 12 households through the night."
+    },
+    {
+      "start": 7100,
+      "end": 10600,
+      "text": "You don't need diesel generators for short evening outages."
+    },
+    {
+      "start": 10600,
+      "end": 14100,
+      "text": "Smart inverters switch over in less than 30 milliseconds."
+    },
+    {
+      "start": 14100,
+      "end": 17800,
+      "text": "Communities track daily solar output on a simple wall display."
+    },
+    {
+      "start": 17800,
+      "end": 21600,
+      "text": "Clean backup power works best when neighbors plan it together."
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Solar microgrids keep local lights on when the main grid fails.
+One shared battery can power 12 households through the night.
+You don't need diesel generators for short evening outages.
+Smart inverters switch over in less than 30 milliseconds.
+Communities track daily solar output on a simple wall display.
+Clean backup power works best when neighbors plan it together.
