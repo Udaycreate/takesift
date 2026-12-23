@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TakeSift × CueFold | Editing lab</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap"><p class="eyebrow">OFFLINE EDITING TOOLS · INTERACTIVE DEMO</p><h1>From takes to subtitles</h1><p>Choose a reading, build a rough cut, and see its subtitles retimed. All examples are fictional and stay in this browser.</p></div></header>
+<main class="wrap">
+<nav aria-label="Demo tools"><a href="#takesift" id="tab-t">01 TakeSift</a><a href="#cuefold" id="tab-c">02 CueFold</a><button id="reset">Reset example</button></nav>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="takesift"><h2>TakeSift</h2><p>Compare caption matches for each script line. Change a take to update the cut preview.</p>
+<details><summary>Fictional script and timed captions</summary><pre id="source"></pre></details>
+<div id="choices"></div>
+<div class="actions"><button id="json">Download takes.json</button><button class="primary" id="transfer">Open selections in CueFold →</button></div>
+</section>
+<section id="cuefold" hidden><h2>CueFold</h2><p>Subtitles follow the selected readings in script order. Adjust an edit on the rough-cut timeline to preview the result.</p>
+<div class="controls"><label>Change <select id="change"><option value="0">No change</option><option value="1">Insert one second</option><option value="-1">Remove one second</option></select></label><label>At <input id="at" value="0:03.200" aria-label="Edit time"></label></div>
+<div id="preview"></div><div class="actions"><button class="primary" id="srt">Download SRT</button><a href="#takesift">← Return to TakeSift</a></div>
+</section>
+<footer><a href="https://github.com/Udaycreate/takesift">TakeSift source</a> · <a href="https://github.com/Udaycreate/cuefold">CueFold source</a><p>No uploads, accounts or external services are needed for the demo.</p></footer>
+</main>
+<script src="engine.js"></script><script src="vendor/cuefold.js"></script><script src="demo.js"></script>
+</body></html>
