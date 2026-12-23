@@ -1,336 +1,1235 @@
 <!doctype html>
 <html lang="en">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  />
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta
     http-equiv="Content-Security-Policy"
     content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src blob:"
   />
-  <title>TakeSift • Script review</title>
-  <style>* {
-  box-sizing: border-box;
+  <title>TakeSift v0.3.0 • Multi-Recording Editing Assistant</title>
+  <style>:root {
+  --bg: #f6f6ef;
+  --surface: #ffffff;
+  --surface-alt: #f1f4ec;
+  --forest: #142f2a;
+  --forest-mid: #1d463c;
+  --accent: #c4f581;
+  --accent-soft: #eaf8d4;
+  --ink: #182f2b;
+  --muted: #516b63;
+  --line: #d6ddd2;
+  --line-strong: #b4c4ba;
+  --warn-bg: #fff2df;
+  --warn-ink: #8f4109;
+  --danger-bg: #fdeaea;
+  --danger-ink: #9c2222;
+  --ok-bg: #e7f6ea;
+  --ok-ink: #1f6435;
 }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
-  background: #f6f6ef;
-  color: #182f2b;
-  font:
-    16px/1.5 system-ui,
-    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-header,
-.top,
-.bar {
+
+code, kbd, .muted-mono, time {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Header */
+.app-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  background: var(--forest);
+  color: #fff;
+  padding: 12px max(20px, calc(50% - 700px));
 }
-header {
-  background: #142f2a;
-  color: white;
-  padding: 15px max(5%, calc(50% - 540px));
-  font-size: 22px;
-  letter-spacing: -0.8px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
-i {
-  color: #c4f581;
+.brand b {
+  font-size: 20px;
+  letter-spacing: -0.6px;
+}
+.brand i {
+  color: var(--accent);
   font-style: normal;
 }
-header span,
-small,
-time,
-#progress {
-  font: 600 12px monospace;
-  letter-spacing: 1px;
+.ver {
+  font: 600 11px ui-monospace, monospace;
+  color: #dce9e4;
+  background: rgba(255,255,255,0.12);
+  padding: 2px 7px;
+  border-radius: 99px;
 }
-header span {
-  color: #c4f581;
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-main {
-  width: min(90%, 1080px);
-  margin: 32px auto;
+.local-badge {
+  font: 600 11px ui-monospace, monospace;
+  color: var(--accent);
+  margin-left: 6px;
 }
-h1 {
-  font-size: clamp(34px, 5vw, 52px);
-  letter-spacing: -2px;
-  line-height: 1.1;
-  margin: 6px 0 20px;
-}
-small {
-  color: #46675e;
-}
-button,
-.btn,
-summary {
+
+/* Buttons & inputs */
+button, .btn, select {
   cursor: pointer;
-  font: 600 14px system-ui;
-}
-button,
-.btn {
+  font: 600 13px system-ui, sans-serif;
+  border: 1px solid var(--line-strong);
   background: #fff;
-  border: 1px solid #b8c8c0;
-  color: inherit;
+  color: var(--ink);
   border-radius: 8px;
-  padding: 11px 15px;
+  padding: 7px 12px;
+  transition: background 0.12s, border-color 0.12s;
 }
-button:hover,
-.btn:hover {
-  background: #e1f5cc;
+button:hover:not(:disabled), .btn:hover {
+  background: var(--accent-soft);
+  border-color: #7ea359;
+}
+button:focus-visible, .btn:focus-within, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid #0d7368;
+  outline-offset: 1px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 .btn {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
-.btn:focus-within {
-  outline: 2px solid teal;
-}
-input {
+.btn input[type="file"] {
   position: absolute;
   inset: 0;
   opacity: 0;
   cursor: pointer;
   width: 100%;
+  height: 100%;
 }
-.dark,
-.dark:hover {
-  background: #173d33;
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-ghost {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border-color: rgba(255,255,255,0.26);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(196,245,129,0.22);
+  border-color: var(--accent);
   color: #fff;
 }
-details,
-article {
-  border: 1px solid #d6ddd2;
-  padding: 20px;
-  border-radius: 14px;
-  background: white;
+.primary {
+  background: var(--forest-mid);
+  border-color: var(--forest-mid);
+  color: #fff;
 }
-.cols,
-.layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
-  margin: 18px 0;
+.primary:hover:not(:disabled) {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--accent);
 }
-label {
-  font-size: 14px;
-  font-weight: 600;
+.danger-btn {
+  color: var(--danger-ink);
+  border-color: #e3bcbc;
 }
-textarea {
-  display: block;
-  border: 1px solid #cbd8d0;
-  border-radius: 8px;
-  padding: 12px;
-  background: #fbfcf8;
-  margin-top: 6px;
-  width: 100%;
-  height: 140px;
-  resize: vertical;
-  color: inherit;
-  font: 14px/1.55 monospace;
+.danger-btn:hover:not(:disabled) {
+  background: var(--danger-bg);
 }
-.dark {
-  margin-left: auto;
+
+main {
+  width: min(96%, 1400px);
+  margin: 16px auto 32px;
 }
-#msg,
-#hint,
-footer {
-  font-size: 14px;
-  color: #47635a;
-}
+
 #msg {
   min-height: 20px;
+  margin: 0 0 10px;
+  padding: 0 2px;
+  font-size: 13px;
+  color: var(--muted);
 }
 #msg.error {
-  color: #a33;
+  color: var(--danger-ink);
+  background: var(--danger-bg);
+  border: 1px solid #ecc6c6;
+  padding: 8px 12px;
+  border-radius: 8px;
 }
-video {
-  display: block;
-  max-height: 320px;
+#msg.ok {
+  color: var(--ok-ink);
+}
+
+.card, .panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+/* Source manager drawer */
+.source-drawer {
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+.source-drawer summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  font-weight: 700;
+}
+.source-drawer summary::-webkit-details-marker { display: none; }
+.source-drawer summary::before {
+  content: "▸";
+  font-size: 12px;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.source-drawer[open] summary::before {
+  transform: rotate(90deg);
+}
+.step-label {
+  font: 700 11px ui-monospace, monospace;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+}
+.summary-meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: auto;
+}
+.source-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 18px;
+  margin-top: 14px;
+}
+.field-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.field-head label { font-weight: 700; font-size: 13px; }
+.muted { color: var(--muted); font-size: 12px; }
+.muted-mono { color: var(--muted); font-size: 11px; }
+.helper { margin: 6px 0 10px; font-size: 12px; color: var(--muted); }
+textarea {
   width: 100%;
-  background: black;
-  margin: 12px 0;
+  min-height: 185px;
+  resize: vertical;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: #fbfcf8;
+  color: var(--ink);
+  padding: 10px 12px;
+  font: 13px/1.5 ui-monospace, monospace;
 }
-.layout {
-  grid-template-columns: 30% 1fr;
+.toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-nav button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  margin-bottom: 7px;
-  line-height: 1.6;
+.sources-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.source-row {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 10px;
+  background: #fbfcf9;
+}
+.source-row.disabled { opacity: 0.6; }
+.source-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.source-name-input {
+  border: 1px solid transparent;
   background: transparent;
+  font: 700 13px system-ui, sans-serif;
+  color: var(--ink);
+  padding: 2px 4px;
+  border-radius: 4px;
+  min-width: 110px;
+  max-width: 180px;
+}
+.source-name-input:hover, .source-name-input:focus {
+  border-color: var(--line-strong);
+  background: #fff;
+}
+.pair-pill {
+  font: 600 11px ui-monospace, monospace;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+.pair-pill.paired { background: var(--ok-bg); color: var(--ok-ink); }
+.pair-pill.missing-media { background: var(--warn-bg); color: var(--warn-ink); }
+.pair-pill.missing-captions { background: var(--danger-bg); color: var(--danger-ink); }
+.source-row-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.source-row-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.source-row-meta select {
+  padding: 3px 6px;
+  font-size: 11px;
+}
+.caption-edit-box {
+  margin-top: 8px;
+}
+.caption-edit-box textarea {
+  min-height: 85px;
+  font-size: 11px;
+}
+.drawer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+/* Review header */
+.review-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.review-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  font: 700 11px ui-monospace, monospace;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.stat-pill.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: #f0d3a8; }
+.stat-pill.danger { background: var(--danger-bg); color: var(--danger-ink); border-color: #ecc2c2; }
+
+/* 3-Panel Studio Grid */
+.studio-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1.35fr) 330px;
+  gap: 12px;
+  align-items: start;
+}
+.panel {
+  padding: 12px;
+  min-width: 0;
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.panel-head h3 {
+  margin: 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+}
+
+/* Left Panel */
+.filter-row {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.chip {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--surface-alt);
   border-color: transparent;
 }
-nav button[aria-current="true"] {
-  background: #193b33;
+.chip.active {
+  background: var(--forest);
   color: #fff;
 }
-h2 {
-  margin: 0;
-  letter-spacing: -0.6px;
+#section-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 600px;
+  overflow-y: auto;
 }
-article,
-nav,
-label {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.nav-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 8px 9px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
-.take {
-  border-top: 1px solid #dae1d9;
-  padding: 16px 10px;
+.nav-item:hover { background: var(--surface-alt); border-color: var(--line); }
+.nav-item[aria-current="true"] {
+  background: var(--forest);
+  color: #fff;
+  border-color: var(--forest);
 }
-.chosen {
-  background: #edf9da;
+.nav-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font: 700 11px ui-monospace, monospace;
 }
-.take p {
-  margin: 8px 0;
-}
-.take span {
+.nav-item-text {
   font-size: 12px;
-  color: #934108;
-  background: #fff1df;
-  padding: 4px 7px;
+  font-weight: 500;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.nav-item .mini-src {
+  font-size: 10px;
+  padding: 1px 5px;
   border-radius: 4px;
+  color: #fff;
+}
+
+/* Center Panel */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.section-head h2 {
+  margin: 2px 0 0;
+  font-size: 19px;
+  letter-spacing: -0.4px;
+  line-height: 1.28;
+}
+.nav-arrows { display: flex; gap: 4px; flex-shrink: 0; }
+.nav-arrows button { padding: 4px 9px; font-size: 13px; }
+
+.player-wrap {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  background: #f9faf6;
+  margin-bottom: 10px;
+}
+.player-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.source-pill {
+  font: 700 11px ui-monospace, monospace;
+  color: #fff;
+  background: var(--forest-mid);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+#reconnect-label { margin-left: auto; }
+#video {
+  width: 100%;
+  max-height: 290px;
+  background: #0d1614;
+  border-radius: 7px;
+  display: block;
+}
+.player-placeholder {
+  background: #14221f;
+  color: #cfe0da;
+  border-radius: 7px;
+  padding: 26px 20px;
+  text-align: center;
+  font-size: 13px;
+}
+.transport-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.transport-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#loop-take[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: #7ea359;
+}
+
+.compare-box, .trim-box {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: #fcfdf9;
+}
+.compare-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.label-sm {
+  font: 700 10px ui-monospace, monospace;
+  letter-spacing: 0.7px;
+  color: var(--muted);
+}
+.status-tag {
+  font: 700 11px ui-monospace, monospace;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.status-tag.exact { background: var(--ok-bg); color: var(--ok-ink); }
+.status-tag.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.status-tag.critical { background: var(--danger-bg); color: var(--danger-ink); }
+
+.diff-view {
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 28px;
+}
+.tok {
   display: inline-block;
-  margin: 4px 4px 4px 0;
+  padding: 0 3px;
+  margin: 0 1px 2px 0;
+  border-radius: 4px;
 }
-.take button {
-  padding: 8px 14px;
-  margin-left: 6px;
+.tok-match { color: var(--ink); }
+.tok-missing {
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  text-decoration: line-through;
 }
-.chosen button:last-child {
-  background: #c4f581;
+.tok-extra {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-weight: 600;
 }
-.export {
-  border-top: 1px solid #cbd8d0;
-  padding-top: 18px;
+.tok-changed {
+  background: #ffe7c2;
+  color: #7c3506;
+  font-weight: 700;
 }
-.export b {
-  margin-right: auto;
+.evidence-list {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--muted);
 }
-.export button {
-  margin-left: 0;
+
+.trim-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
 }
-.session-bar {
-  justify-content: flex-start;
-  margin-bottom: 18px;
+.trim-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 3px;
 }
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.stepper button {
+  padding: 4px 6px;
+  font-size: 11px;
+}
+.stepper input {
+  width: 72px;
+  text-align: center;
+  padding: 4px 5px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font: 600 12px ui-monospace, monospace;
+}
+.trim-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.note-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+.note-row input[type="text"] {
+  flex: 1;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  font-size: 12px;
+  background: #fff;
+}
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Right Panel */
+.right-panel select {
+  padding: 3px 7px;
+  font-size: 11px;
+  max-width: 140px;
+}
+.cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 560px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+.take-card {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 10px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+.take-card:hover { border-color: #7ea359; }
+.take-card.inspecting {
+  border-color: var(--forest-mid);
+  box-shadow: 0 0 0 2px rgba(29,70,60,0.14);
+}
+.take-card.chosen {
+  background: var(--accent-soft);
+  border-color: #6f9e41;
+}
+.take-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.take-score {
+  font: 700 12px ui-monospace, monospace;
+}
+.take-times {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 4px 0;
+}
+.take-text {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  line-height: 1.38;
+}
+.flags-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.flag-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+.flag-badge.tie {
+  background: #e5eefc;
+  color: #1f4b99;
+}
+.flag-badge.exact {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+.take-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+/* Bottom Timeline & Exports */
+.timeline-panel {
+  margin-top: 12px;
+  padding: 12px 14px;
+}
+.timeline-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.timeline-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.timeline-track {
+  display: flex;
+  gap: 4px;
+  min-height: 54px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f5f7f1;
+  overflow-x: auto;
+  align-items: stretch;
+}
+.tl-clip {
+  min-width: 72px;
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 2px solid transparent;
+  text-align: left;
+}
+.tl-clip.active {
+  border-color: #111;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.tl-clip.empty {
+  background: #fff;
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+}
+.tl-clip strong {
+  font: 700 11px ui-monospace, monospace;
+}
+.tl-clip span {
+  font-size: 10px;
+  opacity: 0.92;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.export-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.export-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.fps-label {
+  font: 700 11px ui-monospace, monospace;
+  color: var(--muted);
+}
+
 footer {
-  margin-top: 36px;
+  margin-top: 22px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
 }
-button:disabled {
-  cursor: default;
-  opacity: 0.5;
+
+/* Shortcuts dialog */
+dialog {
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 16px 20px;
+  max-width: 380px;
+  width: 90%;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2);
 }
-@media (max-width: 720px) {
-  .cols,
-  .layout {
+dialog::backdrop {
+  background: rgba(20,47,42,0.45);
+}
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.dialog-head h3 { margin: 0; }
+.shortcuts-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+kbd {
+  background: var(--surface-alt);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 1120px) {
+  .studio-grid {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .right-panel {
+    grid-column: 1 / -1;
+  }
+  .cards-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    max-height: none;
+  }
+}
+@media (max-width: 780px) {
+  .source-grid, .studio-grid {
     grid-template-columns: 1fr;
   }
-  main {
-    margin: 20px auto;
+  #section-nav {
+    max-height: 220px;
   }
-  article,
-  details {
-    padding: 14px;
+  .summary-meta {
+    margin-left: 0;
   }
-  .bar {
-    gap: 6px;
-  }
-  .btn,
-  button {
-    padding: 10px;
-    font-size: 13px;
-  }
-  header span {
-    font-size: 10px;
+  .trim-actions {
+    margin-left: 0;
   }
 }
 </style>
-  <header>
-    <b><i>◩</i> TakeSift</b><span>● &nbsp; Local session</span>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <b><i>◩</i> TakeSift</b>
+      <span class="ver">v0.3.0</span>
+    </div>
+    <div class="header-actions">
+      <button id="demo-multi" class="btn-ghost" title="Load 3-recording fictional demo">Multi-source demo</button>
+      <button id="demo-classic" class="btn-ghost" title="Load single-recording classic demo">Classic demo</button>
+      <button id="save-session" class="btn-ghost">Save session</button>
+      <label class="btn btn-ghost">Open session<input type="file" id="open-session" accept=".json,application/json" /></label>
+      <button id="shortcuts-btn" class="btn-ghost" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">?</button>
+      <span class="local-badge">● Offline local</span>
+    </div>
   </header>
+
   <main>
-    <div class="top">
-      <div>
-        <small>01 &nbsp; / &nbsp; SOURCE</small>
-        <h1>Find your takes.</h1>
+    <p id="msg" role="status" aria-live="polite"></p>
+
+    <details open id="input-panel" class="card source-drawer">
+      <summary>
+        <span class="step-label">01 / SOURCES</span>
+        <span id="source-summary" class="summary-meta">No recordings yet · click Multi-source demo or add files below</span>
+      </summary>
+
+      <div class="source-grid">
+        <div class="script-col">
+          <div class="field-head">
+            <label for="script">Written script · one section per line</label>
+            <span id="script-count" class="muted-mono">0 sections</span>
+          </div>
+          <textarea id="script" placeholder="Paste your written script here — one short section per line."></textarea>
+          <p class="helper">
+            Keep scripts concise. Matching runs completely offline on your device using existing SRT/WebVTT captions. No transcription API or upload is used.
+          </p>
+        </div>
+
+        <div class="recordings-col">
+          <div class="field-head">
+            <label>Recordings &amp; timed captions</label>
+            <span id="paired-count" class="muted-mono">0 sources</span>
+          </div>
+          <div class="toolbar">
+            <label class="btn">
+              + Add recordings
+              <input type="file" id="add-media" multiple accept="video/*,audio/*" />
+            </label>
+            <label class="btn">
+              + Add transcripts
+              <input type="file" id="add-captions" multiple accept=".srt,.vtt" />
+            </label>
+            <button type="button" id="add-blank-source">+ Paste transcript</button>
+          </div>
+          <p class="helper">
+            Files with matching names (e.g. <code>camA.mp4</code> &amp; <code>camA.srt</code>) pair automatically. You can manually re-pair, rename, replace, or remove any source.
+          </p>
+          <div id="sources-list" class="sources-list"></div>
+        </div>
       </div>
-      <button id="example">Load example</button>
-    </div>
-    <div class="bar session-bar">
-      <button id="save-session">Save session</button>
-      <label class="btn">Open session<input type="file" id="open-session" accept=".json,application/json" /></label>
-    </div>
-    <details open id="input">
-      <summary>Script &amp; timed captions</summary>
-      <div class="cols">
-        <label
-          >Script · one line per section<textarea
-            id="script"
-            placeholder="Paste your script here"
-          ></textarea>
-        </label>
-        <label
-          >Captions · SRT or WebVTT<textarea
-            id="subs"
-            placeholder="Paste timed captions or open a file below"
-          ></textarea>
-        </label>
-      </div>
-      <div class="bar">
-        <label class="btn"
-          >Open captions<input
-            type="file"
-            id="captions"
-            accept=".srt,.vtt" /></label
-        ><label class="btn"
-          >Attach recording<input
-            type="file"
-            id="media"
-            accept="video/*,audio/*" /></label
-        ><button class="dark" id="match">Find takes →</button>
+
+      <div class="drawer-footer">
+        <span class="muted">Scores measure text similarity only — always listen to distinguish rehearsals from final takes.</span>
+        <button id="match" class="primary">Find takes across sources →</button>
       </div>
     </details>
-    <div id="player" hidden>
-      <video controls playsinline></video
-      ><button id="remove">Detach recording</button>
-    </div>
-    <p id="msg" role="status"></p>
-    <section id="review" hidden>
-      <div class="top">
-        <small>02 &nbsp; / &nbsp; REVIEW</small><strong id="progress"></strong>
+
+    <section id="review" hidden aria-label="Take review workspace">
+      <div class="review-topbar">
+        <span class="step-label">02 / REVIEW</span>
+        <div class="review-stats">
+          <span id="progress" class="stat-pill">0 / 0 selected</span>
+          <span id="warnings-count" class="stat-pill warn" hidden>0 warnings</span>
+          <span id="missing-count" class="stat-pill danger" hidden>0 missing</span>
+        </div>
       </div>
-      <div class="layout">
-        <nav aria-label="Script lines"></nav>
-        <article>
-          <h2 id="line"></h2>
-          <p id="hint"></p>
-          <div id="cards"></div>
-        </article>
+
+      <div class="studio-grid">
+        <!-- LEFT PANEL: SCRIPT SECTIONS -->
+        <aside class="panel left-panel" aria-label="Script sections">
+          <div class="panel-head">
+            <h3>Sections</h3>
+          </div>
+          <div class="filter-row" role="tablist" aria-label="Filter script sections">
+            <button type="button" class="chip active" data-filter="all">All</button>
+            <button type="button" class="chip" data-filter="unpicked">Open</button>
+            <button type="button" class="chip" data-filter="warnings">Review</button>
+            <button type="button" class="chip" data-filter="selected">Done</button>
+          </div>
+          <nav id="section-nav" aria-label="Script lines"></nav>
+        </aside>
+
+        <!-- CENTER PANEL: PREVIEW, DIFF & TRIM -->
+        <section class="panel center-panel" aria-label="Take preview and comparison">
+          <div class="section-head">
+            <div class="section-title-wrap">
+              <span id="section-badge" class="muted-mono">SECTION 1</span>
+              <h2 id="line"></h2>
+            </div>
+            <div class="nav-arrows">
+              <button type="button" id="prev-section" title="Previous section (K)">↑</button>
+              <button type="button" id="next-section" title="Next section (J)">↓</button>
+            </div>
+          </div>
+
+          <div id="player-wrap" class="player-wrap">
+            <div class="player-meta">
+              <span id="player-source-pill" class="source-pill">No take</span>
+              <span id="player-file-label" class="muted-mono"></span>
+              <label id="reconnect-label" class="btn btn-sm" hidden>
+                Reconnect file
+                <input type="file" id="reconnect-media" accept="video/*,audio/*" />
+              </label>
+            </div>
+            <video id="video" controls playsinline preload="metadata"></video>
+            <div id="player-placeholder" class="player-placeholder">
+              <span id="placeholder-text">Attach the recording to preview video &amp; audio locally. Text comparison works without media.</span>
+            </div>
+            <div class="transport-bar">
+              <div class="transport-group">
+                <button type="button" id="play-take" class="btn-sm primary">▶ Play take</button>
+                <button type="button" id="stop-play" class="btn-sm">⏹ Stop</button>
+                <button type="button" id="loop-take" class="btn-sm" aria-pressed="false">↻ Loop</button>
+                <button type="button" id="nudge-back" class="btn-sm" title="Back 1 second">-1s</button>
+                <button type="button" id="nudge-fwd" class="btn-sm" title="Forward 1 second">+1s</button>
+              </div>
+              <div class="transport-group">
+                <button type="button" id="prev-take" class="btn-sm" title="Previous candidate ([)">← Prev take</button>
+                <button type="button" id="next-take" class="btn-sm" title="Next candidate (])">Next take →</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="compare-box" class="compare-box">
+            <div class="compare-head">
+              <span class="label-sm">SCRIPT VS. SPOKEN TRANSCRIPT</span>
+              <span id="active-status" class="status-tag"></span>
+            </div>
+            <div id="diff-view" class="diff-view" aria-label="Word comparison"></div>
+            <ul id="evidence-list" class="evidence-list"></ul>
+          </div>
+
+          <div id="trim-box" class="trim-box">
+            <div class="trim-row">
+              <div class="trim-field">
+                <label for="in-input">In (sec)</label>
+                <div class="stepper">
+                  <button type="button" data-trim="in" data-delta="-0.5">-0.5</button>
+                  <button type="button" data-trim="in" data-delta="-0.1">-0.1</button>
+                  <input type="number" id="in-input" step="0.05" min="0" />
+                  <button type="button" data-trim="in" data-delta="0.1">+0.1</button>
+                  <button type="button" data-trim="in" data-delta="0.5">+0.5</button>
+                </div>
+              </div>
+              <div class="trim-field">
+                <label for="out-input">Out (sec)</label>
+                <div class="stepper">
+                  <button type="button" data-trim="out" data-delta="-0.5">-0.5</button>
+                  <button type="button" data-trim="out" data-delta="-0.1">-0.1</button>
+                  <input type="number" id="out-input" step="0.05" min="0" />
+                  <button type="button" data-trim="out" data-delta="0.1">+0.1</button>
+                  <button type="button" data-trim="out" data-delta="0.5">+0.5</button>
+                </div>
+              </div>
+              <div class="trim-actions">
+                <span id="trim-duration" class="muted-mono">0.00s</span>
+                <button type="button" id="reset-trim" class="btn-sm">Reset</button>
+                <button type="button" id="toggle-select" class="btn-sm primary">Choose take</button>
+              </div>
+            </div>
+            <div class="note-row">
+              <input type="text" id="review-note" placeholder="Optional editorial note (e.g. 'Good energy, slight pause before end')" />
+              <label class="check-label">
+                <input type="checkbox" id="mark-reviewed" />
+                <span>Reviewed</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANEL: ALTERNATIVE TAKES -->
+        <aside class="panel right-panel" aria-label="Candidate takes">
+          <div class="panel-head">
+            <h3>Takes <span id="take-count" class="muted-mono"></span></h3>
+            <select id="source-filter" aria-label="Filter takes by recording">
+              <option value="all">All sources</option>
+            </select>
+          </div>
+          <p id="hint" class="helper"></p>
+          <div id="cards" class="cards-list"></div>
+        </aside>
       </div>
-      <div class="bar export">
-        <b id="total"></b><button id="json">Cut list .json ↓</button
-        ><button id="ff" class="dark">FFmpeg .ffconcat ↓</button>
-      </div>
+
+      <!-- BOTTOM AREA: ROUGH-CUT TIMELINE & EXPORTS -->
+      <section class="panel timeline-panel" aria-label="Rough-cut timeline and exports">
+        <div class="timeline-head">
+          <div class="timeline-title">
+            <span class="step-label">03 / ROUGH CUT</span>
+            <strong id="total">0.00 s total</strong>
+            <span id="timeline-status" class="muted"></span>
+          </div>
+          <div class="transport-group">
+            <button type="button" id="play-rough-cut" class="btn-sm primary">▶ Play rough cut</button>
+            <button type="button" id="stop-rough-cut" class="btn-sm">⏹ Stop</button>
+          </div>
+        </div>
+
+        <div id="timeline-track" class="timeline-track" role="list" aria-label="Selected clips in script order"></div>
+
+        <div class="export-bar">
+          <div class="export-group">
+            <span class="label-sm">EXPORT</span>
+            <button type="button" id="export-json" class="btn-sm">Cut list v2 (.json)</button>
+            <button type="button" id="export-cuefold" class="btn-sm">CueFold (.json)</button>
+            <button type="button" id="export-srt" class="btn-sm">Subtitles (.srt)</button>
+            <button type="button" id="export-ffconcat" class="btn-sm">FFmpeg (.ffconcat)</button>
+            <button type="button" id="export-ffmpeg-script" class="btn-sm primary">FFmpeg script (.txt)</button>
+          </div>
+          <div class="export-group">
+            <label class="fps-label" for="export-fps">FPS</label>
+            <select id="export-fps">
+              <option value="23.976">23.976</option>
+              <option value="24">24</option>
+              <option value="25">25</option>
+              <option value="29.97">29.97</option>
+              <option value="30" selected>30</option>
+              <option value="50">50</option>
+              <option value="60">60</option>
+            </select>
+            <button type="button" id="export-fcpxml" class="btn-sm" title="Experimental FCPXML 1.9 timeline — test on a duplicate project in DaVinci Resolve">FCPXML (.fcpxml) · exp.</button>
+          </div>
+        </div>
+      </section>
     </section>
+
     <footer>
-      TakeSift &nbsp; / &nbsp; v0.2.0 &nbsp; · &nbsp; Files stay on this device.
-      Save a session before closing or refreshing.
+      TakeSift v0.3.0 · Runs locally in your browser · No recordings or file paths are ever saved in session files or cut lists.
     </footer>
   </main>
+
+  <dialog id="shortcuts-dialog">
+    <div class="dialog-head">
+      <h3>Keyboard shortcuts</h3>
+      <button type="button" id="close-shortcuts" class="btn-sm">Close</button>
+    </div>
+    <ul class="shortcuts-list">
+      <li><kbd>J</kbd> / <kbd>↓</kbd> — Next script section</li>
+      <li><kbd>K</kbd> / <kbd>↑</kbd> — Previous script section</li>
+      <li><kbd>]</kbd> — Next candidate take</li>
+      <li><kbd>[</kbd> — Previous candidate take</li>
+      <li><kbd>Space</kbd> — Play / pause active take</li>
+      <li><kbd>C</kbd> — Choose / clear active take</li>
+      <li><kbd>P</kbd> — Play assembled rough cut</li>
+      <li><kbd>?</kbd> — Toggle shortcuts guide</li>
+    </ul>
+  </dialog>
+
   <script>"use strict";
 const TakeSift = (() => {
+  const VERSION = "0.3.0";
+  const SESSION_LIMIT = 16000000;
+  const MAX_SCRIPT_CHARS = 200000;
+  const MAX_CAPTIONS_CHARS = 2000000;
+  const MAX_LINES = 150;
+  const MAX_CUES_PER_SOURCE = 3000;
+  const MAX_SOURCES = 40;
+  const MAX_TOKENS = 100;
+
+  // Comparison-only normalization map for common Hindi / Hinglish terms.
+  // Original script and caption text are never mutated.
+  const HINGLISH_MAP = {
+    "है": "hai", "हैं": "hai", "हूँ": "hu", "हूं": "hu",
+    "नहीं": "nahi", "नही": "nahi", "ना": "na", "मत": "mat",
+    "बिना": "bina", "कभी": "kabhi",
+    "और": "aur", "एक": "ek", "यह": "yeh", "ये": "yeh", "वह": "woh", "वो": "woh",
+    "आप": "aap", "हम": "hum", "मैं": "main", "मेरा": "mera", "तुम": "tum",
+    "भी": "bhi", "ही": "hi", "तो": "toh", "कि": "ki", "की": "ki", "का": "ka", "के": "ke",
+    "को": "ko", "से": "se", "में": "mein", "पर": "par", "तक": "tak",
+    "अब": "ab", "जब": "jab", "तब": "tab", "क्या": "kya", "क्यों": "kyon", "कैसे": "kaise",
+    "कब": "kab", "कहाँ": "kahan", "कहा": "kahan",
+    "बहुत": "bahut", "ज्यादा": "jyada", "ज़्यादा": "jyada", "कम": "kam",
+    "अच्छा": "accha", "ठीक": "theek", "सही": "sahi", "गलत": "galat",
+    "जरूरत": "jarurat", "ज़रूरत": "jarurat", "जरूरी": "jaruri", "ज़रूरी": "jaruri",
+    "सकता": "sakta", "सकते": "sakte", "सकती": "sakti",
+    "करना": "karna", "करते": "karte", "करता": "karta", "करती": "karti",
+    "होता": "hota", "होते": "hote", "होती": "hoti",
+    "लोग": "log", "लोगों": "logon", "समय": "samay", "बात": "baat",
+    "सोचिए": "sochiye", "सोचिये": "sochiye", "मतलब": "matlab",
+    "nahin": "nahi", "nhi": "nahi", "nae": "nahi",
+    "hain": "hai", "he": "hai", "ye": "yeh", "wo": "woh", "b": "bhi",
+    "zarurat": "jarurat", "jaroorat": "jarurat", "zaroori": "jaruri",
+    "zyada": "jyada", "jada": "jyada", "achha": "accha", "thik": "theek",
+    "kya": "kya", "kyu": "kyon", "kyun": "kyon", "mein": "mein", "me": "mein",
+    "sochie": "sochiye", "socho": "socho",
+  };
+
+  const NEGATION_RE =
+    /^(?:not|cannot|never|no|none|nothing|neither|nor|without|stop|stops|stopped|ceased|.*n't|नहीं|नही|मत|बिना|nahi|nahin|mat|bina)$/;
+
+  const FILLER_SET = new Set([
+    "um", "uh", "er", "ah", "hmm", "hm", "umm", "uhh", "erm",
+    "हम्म", "अं", "उम",
+  ]);
+
+  const MULTI_FILLERS = ["you know", "i mean", "sort of", "kind of"];
+
+  const SPELLED_NUMBERS = {
+    zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5",
+    six: "6", seven: "7", eight: "8", nine: "9", ten: "10",
+    eleven: "11", twelve: "12", thirteen: "13", fourteen: "14", fifteen: "15",
+    sixteen: "16", seventeen: "17", eighteen: "18", nineteen: "19", twenty: "20",
+    thirty: "30", forty: "40", fifty: "50", sixty: "60", seventy: "70",
+    eighty: "80", ninety: "90", hundred: "100", thousand: "1000",
+    शून्य: "0", एक: "1", दो: "2", तीन: "3", चार: "4", पांच: "5", पाँच: "5",
+    छह: "6", सात: "7", आठ: "8", नौ: "9", दस: "10", बारह: "12", बीस: "20",
+  };
+
+  const SUPPORTED_FPS = {
+    "23.976": { num: 24000, den: 1001, frameDuration: "1001/24000s", label: "23.976 fps" },
+    "24": { num: 24, den: 1, frameDuration: "1/24s", label: "24 fps" },
+    "25": { num: 25, den: 1, frameDuration: "1/25s", label: "25 fps" },
+    "29.97": { num: 30000, den: 1001, frameDuration: "1001/30000s", label: "29.97 fps" },
+    "30": { num: 30, den: 1, frameDuration: "1/30s", label: "30 fps" },
+    "50": { num: 50, den: 1, frameDuration: "1/50s", label: "50 fps" },
+    "60": { num: 60, den: 1, frameDuration: "1/60s", label: "60 fps" },
+  };
+
+  const roundMs = (sec) => Math.round(sec * 1000);
+  const clampSec = (sec) => Math.round(sec * 1000) / 1000;
+
   function seconds(s) {
-    const a = s.replace(",", ".").split(":").map(Number);
-    if (a.at(-1) >= 60 || a.at(-2) >= 60) throw Error("Invalid timestamp " + s);
+    const a = String(s).replace(",", ".").split(":").map(Number);
+    if (a.some((n) => !Number.isFinite(n) || n < 0))
+      throw Error("Invalid timestamp " + s);
+    if (a.at(-1) >= 60 || a.at(-2) >= 60)
+      throw Error("Invalid timestamp " + s);
     return a.reduce((x, y) => 60 * x + y, 0);
   }
+
+  function formatSrtTime(sec) {
+    const ms = Math.max(0, roundMs(sec));
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    const f = ms % 1000;
+    return (
+      String(h).padStart(2, "0") + ":" +
+      String(m).padStart(2, "0") + ":" +
+      String(s).padStart(2, "0") + "," +
+      String(f).padStart(3, "0")
+    );
+  }
+
   function parse(s) {
+    if (typeof s !== "string") throw Error("Add an SRT or WebVTT transcript.");
     const blocks = s
       .replace(/^\uFEFF/, "")
       .replace(/\r\n?/g, "\n")
@@ -370,75 +1269,317 @@ const TakeSift = (() => {
     if (!cues.length) throw Error("Add an SRT or WebVTT transcript.");
     return cues;
   }
+
   const tokens = (s) =>
-    s
+    String(s ?? "")
       .toLowerCase()
       .normalize("NFKC")
-      .replace(/’/g, "'")
+      .replace(/[\u2018\u2019]/g, "'")
       .match(/[+-]?\d+(?:[.,]\d+)*%?|[\p{L}\p{M}]+(?:'[\p{L}]+)*/gu) || [];
-  function compare(a, b) {
-    const row = new Uint16Array(b.length + 1);
-    for (const x of a) {
-      let prev = 0;
-      for (let j = 1; j <= b.length; j++) {
-        const old = row[j];
-        row[j] = x === b[j - 1] ? prev + 1 : Math.max(row[j], row[j - 1]);
-        prev = old;
-      }
-    }
-    const score = (2 * row[b.length]) / (a.length + b.length);
-    const flags = [];
-    function changed(re) {
-      return (
-        a.filter((t) => re.test(t)).join(" ") !==
-        b.filter((t) => re.test(t)).join(" ")
-      );
-    }
-    if (changed(/\d/)) flags.push("Number changed");
-    if (
-      changed(
-        /^(?:not|cannot|never|no|without|neither|stop|stops|stopped|ceased|.*n't)$/,
-      )
-    )
-      flags.push("Negation or stop word changed");
-    if (score < 1 && !flags.length) flags.push("Wording differs");
-    return { score, flags };
+
+  function normalizeForCompare(token, useHinglish = true) {
+    if (!useHinglish) return token;
+    if (token === "&") return "and";
+    return HINGLISH_MAP[token] || token;
   }
-  const overlaps = (a, b) => a.start < b.end && b.start < a.end;
-  function rank(script, cues) {
-    const lines = script
+
+  function compareTokens(rawTokens, useHinglish = true) {
+    return rawTokens.map((t) => normalizeForCompare(t, useHinglish));
+  }
+
+  function splitScript(script) {
+    return String(script ?? "")
       .split(/\r?\n/)
       .map((x) => x.trim())
       .filter(Boolean);
-    if (!lines.length) throw Error("Enter one script line per section.");
-    if (lines.length > 150 || cues.length > 3000)
-      throw Error("Split into batches of up to 150 lines and 3,000 cues.");
-    const windows = [],
-      index = new Map();
+  }
+
+  function candidateId(sourceId, start, end) {
+    return `${sourceId}_${String(roundMs(start)).padStart(9, "0")}_${String(roundMs(end)).padStart(9, "0")}`;
+  }
+
+  function sanitizeId(raw, fallback = "src_1") {
+    const cleaned = String(raw ?? "")
+      .trim()
+      .replace(/[^a-zA-Z0-9_-]+/g, "_")
+      .replace(/^_+|_+$/g, "")
+      .slice(0, 48);
+    return cleaned || fallback;
+  }
+
+  function safeBasename(name, fallback = "source.mp4") {
+    const base = String(name ?? "")
+      .replace(/[\\/]+/g, "/")
+      .split("/")
+      .pop()
+      .trim()
+      .replace(/[\0\r\n"']/g, "");
+    return base || fallback;
+  }
+
+  function stemOf(filename) {
+    return safeBasename(filename, "")
+      .replace(/\.[^.]+$/, "")
+      .toLowerCase()
+      .replace(/[_\s-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  }
+
+  function detectFillers(rawTokens) {
+    const found = [];
+    for (const t of rawTokens) {
+      if (FILLER_SET.has(t) && !found.includes(t)) found.push(t);
+    }
+    const joined = rawTokens.join(" ");
+    for (const phrase of MULTI_FILLERS) {
+      if (new RegExp(`(?:^| )${phrase}(?: |$)`).test(joined)) found.push(phrase);
+    }
+    return found;
+  }
+
+  function detectRepeatedPhrase(normTokens) {
+    for (let size = 5; size >= 2; size--) {
+      const seen = new Map();
+      for (let i = 0; i <= normTokens.length - size; i++) {
+        const phrase = normTokens.slice(i, i + size).join(" ");
+        if (seen.has(phrase)) {
+          const gap = i - seen.get(phrase);
+          if (gap >= size && gap <= size + 8) return phrase;
+        }
+        seen.set(phrase, i);
+      }
+    }
+    return null;
+  }
+
+  function alignWords(scriptTokens, spokenTokens, useHinglish = true) {
+    const aNorm = compareTokens(scriptTokens, useHinglish);
+    const bNorm = compareTokens(spokenTokens, useHinglish);
+    const n = aNorm.length, m = bNorm.length;
+    const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    const step = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1));
+    // step codes: 1=match, 2=changed, 3=missing, 4=extra
+    for (let i = 1; i <= n; i++) {
+      dp[i][0] = i;
+      step[i][0] = 3;
+    }
+    for (let j = 1; j <= m; j++) {
+      dp[0][j] = j;
+      step[0][j] = 4;
+    }
+    for (let i = 1; i <= n; i++) {
+      for (let j = 1; j <= m; j++) {
+        const eq = aNorm[i - 1] === bNorm[j - 1];
+        const subCost = dp[i - 1][j - 1] + (eq ? 0 : 1);
+        const delCost = dp[i - 1][j] + 1;
+        const insCost = dp[i][j - 1] + 1;
+        if (subCost <= delCost && subCost <= insCost) {
+          dp[i][j] = subCost;
+          step[i][j] = eq ? 1 : 2;
+        } else if (delCost <= insCost) {
+          dp[i][j] = delCost;
+          step[i][j] = 3;
+        } else {
+          dp[i][j] = insCost;
+          step[i][j] = 4;
+        }
+      }
+    }
+    const diff = [], missing = [], extra = [], changed = [];
+    let i = n, j = m, matched = 0;
+    while (i > 0 || j > 0) {
+      const s = step[i][j];
+      if (s === 1) {
+        matched++;
+        diff.push({ kind: "match", script: scriptTokens[i - 1], spoken: spokenTokens[j - 1] });
+        i--; j--;
+      } else if (s === 2) {
+        changed.push({ script: scriptTokens[i - 1], spoken: spokenTokens[j - 1] });
+        diff.push({ kind: "changed", script: scriptTokens[i - 1], spoken: spokenTokens[j - 1] });
+        i--; j--;
+      } else if (s === 3) {
+        missing.push(scriptTokens[i - 1]);
+        diff.push({ kind: "missing", script: scriptTokens[i - 1] });
+        i--;
+      } else {
+        extra.push(spokenTokens[j - 1]);
+        diff.push({ kind: "extra", spoken: spokenTokens[j - 1] });
+        j--;
+      }
+    }
+    diff.reverse();
+    missing.reverse();
+    extra.reverse();
+    changed.reverse();
+    const editCount = dp[n][m];
+    return {
+      diff,
+      missing,
+      extra,
+      changed,
+      editCount,
+      matchedCount: matched,
+      coverage: n ? matched / n : 0,
+      editScore: n ? Math.max(0, 1 - editCount / n) : 0,
+    };
+  }
+
+  function numberSignature(list) {
+    return list
+      .filter((t) => /\d/.test(t) || Object.prototype.hasOwnProperty.call(SPELLED_NUMBERS, t))
+      .map((t) => (Object.prototype.hasOwnProperty.call(SPELLED_NUMBERS, t) ? SPELLED_NUMBERS[t] : t))
+      .join(" ");
+  }
+
+  function hasDigitChange(a, b) {
+    return a.filter((t) => /\d/.test(t)).join(" ") !== b.filter((t) => /\d/.test(t)).join(" ");
+  }
+
+  function hasSpelledNumberChange(a, b) {
+    const sig = (list) =>
+      [...new Set(
+        list
+          .filter((t) => /\d/.test(t) || Object.prototype.hasOwnProperty.call(SPELLED_NUMBERS, t))
+          .map((t) => (Object.prototype.hasOwnProperty.call(SPELLED_NUMBERS, t) ? SPELLED_NUMBERS[t] : t)),
+      )].sort().join(" ");
+    return sig(a) !== sig(b);
+  }
+
+  function lcsScore(aNorm, bNorm) {
+    const row = new Uint16Array(bNorm.length + 1);
+    for (const x of aNorm) {
+      let prev = 0;
+      for (let j = 1; j <= bNorm.length; j++) {
+        const old = row[j];
+        row[j] = x === bNorm[j - 1] ? prev + 1 : Math.max(row[j], row[j - 1]);
+        prev = old;
+      }
+    }
+    return aNorm.length + bNorm.length
+      ? (2 * row[bNorm.length]) / (aNorm.length + bNorm.length)
+      : 0;
+  }
+
+  function compare(a, b, options = {}) {
+    const useHinglish = options.hinglish !== false;
+    const aNorm = compareTokens(a, useHinglish);
+    const bNorm = compareTokens(b, useHinglish);
+    const score = lcsScore(aNorm, bNorm);
+    const flags = [];
+    const digitChanged = hasDigitChange(a, b);
+    const spelledChanged = !digitChanged && hasSpelledNumberChange(a, b);
+    if (digitChanged) flags.push("Number changed");
+    else if (spelledChanged) flags.push("Spelled number changed");
+    if (aNorm.filter((t) => NEGATION_RE.test(t)).join(" ") !== bNorm.filter((t) => NEGATION_RE.test(t)).join(" "))
+      flags.push("Negation or stop word changed");
+    const alignment = alignWords(a, b, useHinglish);
+    const fillers = detectFillers(b);
+    const scriptFillers = new Set(detectFillers(a));
+    const extraFillers = fillers.filter((f) => !scriptFillers.has(f));
+    const repeatedPhrase = detectRepeatedPhrase(bNorm);
+    const scriptRepeat = detectRepeatedPhrase(aNorm);
+    const suspiciousRepeat = repeatedPhrase && repeatedPhrase !== scriptRepeat ? repeatedPhrase : null;
+
+    if (suspiciousRepeat) flags.push("Repeated phrase / possible false start");
+    if (extraFillers.length) flags.push("Filler words: " + extraFillers.join(", "));
+    if (alignment.coverage < 0.75) flags.push("Partial reading");
+    if (score < 1 && !flags.length) flags.push("Wording differs");
+
+    const explanations = [];
+    if (alignment.editCount === 0) {
+      explanations.push("All script tokens match transcript order. Still listen to confirm delivery and rule out rehearsal.");
+    } else {
+      if (digitChanged || spelledChanged) explanations.push("Numeric value differs from script.");
+      if (flags.some((f) => f.startsWith("Negation"))) explanations.push("Negation or stop word differs — may invert meaning.");
+      if (suspiciousRepeat) explanations.push(`Phrase "${suspiciousRepeat}" repeats inside this take.`);
+      if (extraFillers.length) explanations.push("Contains filler words not in the script.");
+      if (alignment.missing.length) explanations.push(`Missing: ${alignment.missing.slice(0, 6).join(", ")}${alignment.missing.length > 6 ? "…" : ""}`);
+      if (alignment.extra.length) explanations.push(`Extra: ${alignment.extra.slice(0, 6).join(", ")}${alignment.extra.length > 6 ? "…" : ""}`);
+      if (alignment.changed.length) explanations.push(`Changed: ${alignment.changed.slice(0, 4).map((c) => `${c.script}→${c.spoken}`).join(", ")}${alignment.changed.length > 4 ? "…" : ""}`);
+    }
+
+    const critical = digitChanged || spelledChanged || flags.some((f) => f.startsWith("Negation")) || !!suspiciousRepeat;
+    const status = alignment.editCount === 0
+      ? "exact_transcript_match"
+      : critical
+        ? "critical_review"
+        : "needs_review";
+
+    return {
+      score,
+      flags,
+      editScore: alignment.editScore,
+      coverage: alignment.coverage,
+      editCount: alignment.editCount,
+      diff: alignment.diff,
+      missing: alignment.missing,
+      extra: alignment.extra,
+      changed: alignment.changed,
+      fillers: extraFillers,
+      repeatedPhrase: suspiciousRepeat,
+      status,
+      explanations,
+    };
+  }
+
+  // When both items carry a sourceId, overlap applies only within the same source.
+  // Without sourceId (v0.2.0 single-source mode), overlap compares timestamps directly.
+  const overlaps = (a, b) => {
+    if (a.sourceId != null && b.sourceId != null && a.sourceId !== b.sourceId) return false;
+    return a.start < b.end && b.start < a.end;
+  };
+
+  const overlapsTime = (a, b) => a.start < b.end && b.start < a.end;
+
+  function buildWindows(cues, options = {}) {
+    const maxJoin = options.maxJoin ?? 4;
+    const maxGap = options.maxGap ?? 1.5;
+    const useHinglish = options.hinglish !== false;
+    const windows = [];
+    const index = new Map();
     for (let i = 0; i < cues.length; i++) {
-      let text = "",
-        end = 0;
-      for (let j = i; j < Math.min(i + 4, cues.length); j++) {
+      let text = "";
+      let end = 0;
+      for (let j = i; j < Math.min(i + maxJoin, cues.length); j++) {
         const c = cues[j];
-        if (j > i && c.start - end > 1.5) break;
+        if (j > i && c.start - end > maxGap) break;
         text = (text + " " + c.text).trim();
         end = Math.max(end, c.end);
         const words = tokens(text);
-        if (words.length > 100) break;
+        if (words.length > MAX_TOKENS) break;
+        const normSet = new Set(compareTokens(words, useHinglish));
         const id = windows.length;
-        windows.push({ start: cues[i].start, end, text, words });
-        for (const token of new Set(words)) {
+        windows.push({
+          start: cues[i].start,
+          end,
+          text,
+          words,
+          normWords: compareTokens(words, useHinglish),
+          cueCount: j - i + 1,
+        });
+        for (const token of normSet) {
           if (!index.has(token)) index.set(token, []);
           index.get(token).push(id);
         }
       }
     }
+    return { windows, index };
+  }
+
+  // Preserved v0.2.0 single-source ranker.
+  function rank(script, cues) {
+    const lines = splitScript(script);
+    if (!lines.length) throw Error("Enter one script line per section.");
+    if (lines.length > MAX_LINES || cues.length > MAX_CUES_PER_SOURCE)
+      throw Error("Split into batches of up to 150 lines and 3,000 cues.");
+    const { windows, index } = buildWindows(cues, { hinglish: true });
     return lines.map((line) => {
       const a = tokens(line);
-      if (!a.length || a.length > 100)
+      if (!a.length || a.length > MAX_TOKENS)
         throw Error("Use 1–100 words per line. Check: " + line.slice(0, 45));
+      const aNorm = compareTokens(a, true);
       const hits = new Map();
-      for (const t of new Set(a))
+      for (const t of new Set(aNorm))
         for (const id of index.get(t) || [])
           hits.set(id, (hits.get(id) || 0) + 1);
       const ranked = [...hits]
@@ -449,19 +1590,159 @@ const TakeSift = (() => {
         .sort((x, y) => y.weight - x.weight)
         .slice(0, 160)
         .map(({ id }) => {
-          const { words, ...w } = windows[id];
-          return { ...w, ...compare(a, words) };
+          const { words, normWords, cueCount, ...w } = windows[id];
+          const c = compare(a, words, { hinglish: true });
+          return { ...w, score: c.score, flags: c.flags };
         })
         .filter((w) => w.score >= 0.45)
-        .sort((a, b) => b.score - a.score || a.start - b.start);
+        .sort((x, y) => y.score - x.score || x.start - y.start);
       const takes = [];
       for (const t of ranked) {
-        if (takes.every((o) => !overlaps(t, o))) takes.push(t);
+        if (takes.every((o) => !overlapsTime(t, o))) takes.push(t);
         if (takes.length === 8) break;
       }
       return { line, takes };
     });
   }
+
+  // v0.3.0 multi-source candidate ranker.
+  function rankMulti(script, sources, options = {}) {
+    const lines = splitScript(script);
+    if (!lines.length) throw Error("Enter one script line per section.");
+    if (lines.length > MAX_LINES)
+      throw Error("Split into batches of up to 150 script sections.");
+    if (!Array.isArray(sources) || !sources.length)
+      throw Error("Add at least one recording with a transcript.");
+    if (sources.length > MAX_SOURCES)
+      throw Error("Use up to 40 recordings per project.");
+
+    const minScore = options.minScore ?? 0.45;
+    const maxPerSource = options.maxPerSource ?? 8;
+    const maxTakes = options.maxTakes ?? 16;
+    const useHinglish = options.hinglish !== false;
+
+    const prepared = [];
+    const seenIds = new Set();
+    for (let sIdx = 0; sIdx < sources.length; sIdx++) {
+      const src = sources[sIdx];
+      if (!src || typeof src !== "object") throw Error("Invalid source entry.");
+      const id = sanitizeId(src.id, "src_" + (sIdx + 1));
+      if (seenIds.has(id)) throw Error("Duplicate source ID: " + id);
+      seenIds.add(id);
+      if (src.enabled === false) continue;
+      let cues = null;
+      if (Array.isArray(src.cues) && src.cues.length) {
+        cues = src.cues;
+      } else if (typeof src.captions === "string" && src.captions.trim()) {
+        cues = parse(src.captions);
+      } else {
+        continue;
+      }
+      if (cues.length > MAX_CUES_PER_SOURCE)
+        throw Error(`Source "${src.name || id}" has more than 3,000 cues.`);
+      const { windows, index } = buildWindows(cues, { hinglish: useHinglish });
+      prepared.push({
+        id,
+        name: String(src.name || src.fileName || id).trim(),
+        fileName: safeBasename(src.fileName || src.name || id + ".mp4", id + ".mp4"),
+        duration: Number.isFinite(src.duration) && src.duration > 0 ? src.duration : null,
+        cues,
+        windows,
+        index,
+      });
+    }
+    if (!prepared.length)
+      throw Error("Attach or paste timed captions for at least one enabled recording.");
+
+    return lines.map((line, lineIndex) => {
+      const a = tokens(line);
+      if (!a.length || a.length > MAX_TOKENS)
+        throw Error("Use 1–100 words per line. Check: " + line.slice(0, 45));
+      const aNorm = compareTokens(a, useHinglish);
+      const aSet = new Set(aNorm);
+
+      const takes = [];
+      for (const src of prepared) {
+        const hits = new Map();
+        for (const t of aSet) {
+          for (const wid of src.index.get(t) || [])
+            hits.set(wid, (hits.get(wid) || 0) + 1);
+        }
+        const rankedForSource = [...hits]
+          .map(([wid, n]) => ({
+            wid,
+            weight: n / (a.length + src.windows[wid].words.length),
+          }))
+          .sort((x, y) => y.weight - x.weight)
+          .slice(0, 160)
+          .map(({ wid }) => {
+            const win = src.windows[wid];
+            return { win, score: lcsScore(aNorm, win.normWords) };
+          })
+          .filter((w) => w.score >= minScore)
+          .sort((x, y) => y.score - x.score || x.win.start - y.win.start);
+
+        let kept = 0;
+        for (const { win } of rankedForSource) {
+          if (takes.filter((o) => o.sourceId === src.id).every((o) => !overlapsTime(win, o))) {
+            const cmp = compare(a, win.words, { hinglish: useHinglish });
+            takes.push({
+              candidateId: candidateId(src.id, win.start, win.end),
+              sourceId: src.id,
+              sourceName: src.name,
+              fileName: src.fileName,
+              start: win.start,
+              end: win.end,
+              duration: clampSec(win.end - win.start),
+              text: win.text,
+              cueCount: win.cueCount,
+              ...cmp,
+            });
+            kept++;
+          }
+          if (kept === maxPerSource) break;
+        }
+      }
+
+      takes.sort((x, y) => {
+        if (Math.abs(y.score - x.score) > 0.0001) return y.score - x.score;
+        if (x.editCount !== y.editCount) return x.editCount - y.editCount;
+        const srcCmp = x.sourceId.localeCompare(y.sourceId);
+        return srcCmp !== 0 ? srcCmp : x.start - y.start;
+      });
+      const finalTakes = takes.slice(0, maxTakes);
+
+      // Mark score ties so creators notice identical/rehearsal candidates.
+      const scoreBuckets = new Map();
+      for (const t of finalTakes) {
+        const key = Math.round(t.score * 1000);
+        scoreBuckets.set(key, (scoreBuckets.get(key) || 0) + 1);
+      }
+      for (const t of finalTakes) {
+        const key = Math.round(t.score * 1000);
+        t.tied = (scoreBuckets.get(key) || 0) > 1;
+      }
+
+      const sourceCount = new Set(finalTakes.map((t) => t.sourceId)).size;
+      const hasExact = finalTakes.some((t) => t.status === "exact_transcript_match");
+      const hasTie = finalTakes.filter((t) => t.status === "exact_transcript_match").length > 1;
+      const lineWarnings = [];
+      if (!finalTakes.length) lineWarnings.push("No matching take found");
+      else if (hasTie) lineWarnings.push("Multiple exact transcript matches — choose preferred performance");
+      else if (!hasExact) lineWarnings.push("No exact transcript match — review differences");
+
+      return {
+        index: lineIndex,
+        line,
+        takes: finalTakes,
+        sourceCount,
+        missing: finalTakes.length === 0,
+        warnings: lineWarnings,
+      };
+    });
+  }
+
+  // Preserved v0.2.0 single-source planner.
   function plan(rows, picks) {
     const chosen = rows.map((r, i) => {
       const take = r.takes[picks[i]];
@@ -472,6 +1753,128 @@ const TakeSift = (() => {
       throw Error("Selected takes overlap. Choose separate source ranges.");
     return chosen;
   }
+
+  // Resolve a v2 pick object (with optional custom in/out bounds & notes) against a row.
+  function resolveSelection(row, sel) {
+    if (sel == null) return null;
+    let take = null;
+    if (typeof sel === "number" && Number.isInteger(sel)) {
+      take = row.takes[sel] || null;
+      if (!take) return null;
+      return {
+        take,
+        takeIndex: sel,
+        sourceId: take.sourceId,
+        start: take.start,
+        end: take.end,
+        originalStart: take.start,
+        originalEnd: take.end,
+        trimmed: false,
+        note: "",
+        reviewed: false,
+      };
+    }
+    if (typeof sel !== "object") return null;
+    const idx = row.takes.findIndex(
+      (t) =>
+        t.sourceId === sel.sourceId &&
+        Math.abs(t.start - sel.start) < 0.001 &&
+        Math.abs(t.end - sel.end) < 0.001,
+    );
+    if (idx < 0) return null;
+    take = row.takes[idx];
+    const effStart = Number.isFinite(sel.trimStart) ? clampSec(sel.trimStart) : take.start;
+    const effEnd = Number.isFinite(sel.trimEnd) ? clampSec(sel.trimEnd) : take.end;
+    if (!(effStart >= 0 && effEnd > effStart))
+      throw Error("Invalid trimmed range for \"" + row.line.slice(0, 40) + "\".");
+    return {
+      take,
+      takeIndex: idx,
+      sourceId: take.sourceId,
+      start: effStart,
+      end: effEnd,
+      originalStart: take.start,
+      originalEnd: take.end,
+      trimmed: Math.abs(effStart - take.start) >= 0.001 || Math.abs(effEnd - take.end) >= 0.001,
+      note: typeof sel.note === "string" ? sel.note : "",
+      reviewed: Boolean(sel.reviewed),
+    };
+  }
+
+  function planMulti(rows, selections, sources = [], options = {}) {
+    const allowPartial = Boolean(options.allowPartial);
+    const sourceMap = new Map(sources.map((s) => [sanitizeId(s.id, ""), s]));
+    const clips = [];
+    let cursorMs = 0;
+
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const sel = selections[i];
+      if (sel == null) {
+        if (allowPartial) continue;
+        throw Error("Choose a take for section " + (i + 1) + ".");
+      }
+      const resolved = resolveSelection(row, sel);
+      if (!resolved) {
+        if (allowPartial) continue;
+        throw Error("Invalid selection for section " + (i + 1) + ".");
+      }
+      const srcMeta = sourceMap.get(resolved.sourceId);
+      if (srcMeta && Number.isFinite(srcMeta.duration) && srcMeta.duration > 0) {
+        if (resolved.end > srcMeta.duration + 0.05) {
+          throw Error(
+            `Section ${i + 1} ends at ${resolved.end.toFixed(3)}s, beyond ${srcMeta.name || srcMeta.id} (${srcMeta.duration.toFixed(3)}s).`,
+          );
+        }
+      }
+      const startMs = roundMs(resolved.start);
+      const endMs = roundMs(resolved.end);
+      const durMs = endMs - startMs;
+      if (durMs <= 0) throw Error("Section " + (i + 1) + " has an empty or reversed range.");
+
+      const clip = {
+        order: clips.length + 1,
+        sectionIndex: i,
+        line: row.line,
+        candidateId: resolved.take.candidateId || candidateId(resolved.sourceId || "src_1", resolved.start, resolved.end),
+        sourceId: resolved.sourceId || "src_1",
+        sourceName: resolved.take.sourceName || srcMeta?.name || resolved.sourceId || "Source 1",
+        fileName: resolved.take.fileName || safeBasename(srcMeta?.fileName, (resolved.sourceId || "source") + ".mp4"),
+        start: startMs / 1000,
+        end: endMs / 1000,
+        originalStart: resolved.originalStart,
+        originalEnd: resolved.originalEnd,
+        duration: durMs / 1000,
+        durationMs: durMs,
+        timelineStart: cursorMs / 1000,
+        timelineEnd: (cursorMs + durMs) / 1000,
+        timelineStartMs: cursorMs,
+        timelineEndMs: cursorMs + durMs,
+        text: resolved.take.text,
+        score: resolved.take.score,
+        flags: Array.isArray(resolved.take.flags) ? resolved.take.flags.slice() : [],
+        status: resolved.take.status || "needs_review",
+        trimmed: resolved.trimmed,
+        note: resolved.note,
+        reviewed: resolved.reviewed,
+      };
+
+      const conflict = clips.find(
+        (prev) => prev.sourceId === clip.sourceId && prev.start < clip.end && clip.start < prev.end,
+      );
+      if (conflict) {
+        throw Error(
+          `Sections ${conflict.sectionIndex + 1} and ${clip.sectionIndex + 1} overlap inside ${clip.sourceName}. Adjust bounds or choose another take.`,
+        );
+      }
+
+      clips.push(clip);
+      cursorMs += durMs;
+    }
+    return clips;
+  }
+
+  // Preserved v0.2.0 single-source ffconcat.
   function concat(chosen) {
     return (
       "ffconcat version 1.0\n" +
@@ -487,19 +1890,261 @@ const TakeSift = (() => {
         .join("")
     );
   }
-  const SESSION_LIMIT = 16000000;
-  function restoreSession(data) {
-    if (!data || typeof data !== "object" || Array.isArray(data) ||
-        Object.keys(data).some(k => !["format", "version", "script", "captions", "reviewing", "picks", "current"].includes(k)) ||
-        data.format !== "TakeSift session" || data.version !== 1 ||
-        typeof data.script !== "string" || typeof data.captions !== "string" ||
-        data.script.length > 200000 || data.captions.length > 2000000 ||
-        typeof data.reviewing !== "boolean" || !Array.isArray(data.picks) ||
-        !Number.isInteger(data.current) || data.current < 0)
+
+  function exportCutListV2(clips, sources = []) {
+    if (!clips.length) throw Error("No selected clips to export.");
+    const usedIds = new Set(clips.map((c) => c.sourceId));
+    const sourceRecords = sources
+      .filter((s) => usedIds.has(s.id))
+      .map((s) => ({
+        id: s.id,
+        name: s.name || s.id,
+        fileName: safeBasename(s.fileName, s.id + ".mp4"),
+        duration: Number.isFinite(s.duration) && s.duration > 0 ? clampSec(s.duration) : null,
+      }));
+    const totalDurationMs = clips.reduce((s, c) => s + c.durationMs, 0);
+    return {
+      format: "takesift/cut-list",
+      version: 2,
+      generator: "TakeSift " + VERSION,
+      totalDurationMs,
+      totalDuration: totalDurationMs / 1000,
+      sources: sourceRecords,
+      clips: clips.map((c) => ({
+        order: c.order,
+        sectionIndex: c.sectionIndex,
+        line: c.line,
+        candidateId: c.candidateId,
+        sourceId: c.sourceId,
+        sourceName: c.sourceName,
+        fileName: c.fileName,
+        start: c.start,
+        end: c.end,
+        duration: c.duration,
+        timelineStart: c.timelineStart,
+        timelineEnd: c.timelineEnd,
+        timelineStartMs: c.timelineStartMs,
+        timelineEndMs: c.timelineEndMs,
+        text: c.text,
+        score: Number(c.score.toFixed(4)),
+        flags: c.flags,
+        status: c.status,
+        trimmed: c.trimmed,
+        note: c.note,
+        reviewed: c.reviewed,
+      })),
+    };
+  }
+
+  // CueFold native cuefold/1 JSON using timeline-relative integer milliseconds.
+  // Safe for multi-recording cuts even when clips share identical source timestamps.
+  function exportCueFold(clips) {
+    if (!clips.length) throw Error("No selected clips to export.");
+    return {
+      format: "cuefold/1",
+      notes: clips.map((c) => ({
+        start: c.timelineStartMs,
+        end: c.timelineEndMs,
+        text: c.text.trim(),
+      })),
+    };
+  }
+
+  function exportSRT(clips) {
+    if (!clips.length) throw Error("No selected clips to export.");
+    return (
+      clips
+        .map((c, i) =>
+          [
+            String(i + 1),
+            formatSrtTime(c.timelineStart) + " --> " + formatSrtTime(c.timelineEnd),
+            c.text.replace(/\r\n?/g, "\n").trim(),
+            "",
+          ].join("\r\n"),
+        )
+        .join("\r\n")
+    );
+  }
+
+  function escapeFFconcatPath(fileName) {
+    return safeBasename(fileName, "source.mp4").replace(/'/g, "'\\''");
+  }
+
+  function exportFFconcat(clips) {
+    if (!clips.length) throw Error("No selected clips to export.");
+    const uniqueSources = new Set(clips.map((c) => c.sourceId));
+    return (
+      "ffconcat version 1.0\n" +
+      clips
+        .map((c) => {
+          const fname = uniqueSources.size === 1 && !c.fileName ? "source.mp4" : c.fileName;
+          return (
+            `file '${escapeFFconcatPath(fname)}'\n` +
+            `inpoint ${c.start.toFixed(3)}\n` +
+            `outpoint ${c.end.toFixed(3)}\n`
+          );
+        })
+        .join("")
+    );
+  }
+
+  function exportFFmpegScript(clips, options = {}) {
+    if (!clips.length) throw Error("No selected clips to export.");
+    const width = options.width ?? 1920;
+    const height = options.height ?? 1080;
+    const fps = options.fps ?? 30;
+    const sampleRate = options.sampleRate ?? 48000;
+    const output = safeBasename(options.output || "rough-cut.mp4", "rough-cut.mp4");
+
+    const sourceOrder = [];
+    const indexBySource = new Map();
+    for (const c of clips) {
+      if (!indexBySource.has(c.sourceId)) {
+        indexBySource.set(c.sourceId, sourceOrder.length);
+        sourceOrder.push({ id: c.sourceId, fileName: safeBasename(c.fileName, c.sourceId + ".mp4") });
+      }
+    }
+
+    const inputs = sourceOrder.map((s) => `-i "${s.fileName.replace(/"/g, '\\"')}"`).join(" ");
+    const chains = [];
+    const concatPairs = [];
+    clips.forEach((c, i) => {
+      const sIdx = indexBySource.get(c.sourceId);
+      const st = c.start.toFixed(3);
+      const en = c.end.toFixed(3);
+      chains.push(
+        `[${sIdx}:v]trim=start=${st}:end=${en},setpts=PTS-STARTPTS,fps=${fps},scale=${width}:${height}:force_original_aspect_ratio=decrease,pad=${width}:${height}:(ow-iw)/2:(oh-ih)/2,format=yuv420p[v${i}]`,
+      );
+      chains.push(
+        `[${sIdx}:a]atrim=start=${st}:end=${en},asetpts=PTS-STARTPTS,aresample=${sampleRate},aformat=sample_fmts=fltp:channel_layouts=stereo[a${i}]`,
+      );
+      concatPairs.push(`[v${i}][a${i}]`);
+    });
+    const filter = `${chains.join("; ")}; ${concatPairs.join("")}concat=n=${clips.length}:v=1:a=1[outv][outa]`;
+    return [
+      "# TakeSift v0.3.0 — Multi-source FFmpeg rough-cut command",
+      "# Run in the folder containing your source recordings.",
+      "# Keeps originals untouched. Adjust width, height, and fps if needed.",
+      `ffmpeg -y ${inputs} -filter_complex "${filter}" -map "[outv]" -map "[outa]" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -movflags +faststart "${output}"`,
+    ].join("\n");
+  }
+
+  function xmlEscape(s) {
+    return String(s ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+  }
+
+  function rationalTime(frames, fpsInfo) {
+    if (frames === 0) return "0s";
+    const num = frames * fpsInfo.den;
+    const den = fpsInfo.num;
+    const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+    const g = gcd(Math.abs(num), den);
+    return `${num / g}/${den / g}s`;
+  }
+
+  // Experimental FCPXML 1.9 timeline export for DaVinci Resolve / Final Cut Pro.
+  // Verified for XML structure and rational math; native NLE import requires user verification.
+  function exportFCPXML(clips, sources = [], options = {}) {
+    if (!clips.length) throw Error("No selected clips to export.");
+    const fpsKey = String(options.fps || "30");
+    const fpsInfo = SUPPORTED_FPS[fpsKey];
+    if (!fpsInfo) throw Error("Unsupported frame rate: " + fpsKey);
+    const width = Number.isInteger(options.width) ? options.width : 1920;
+    const height = Number.isInteger(options.height) ? options.height : 1080;
+    const projectName = String(options.projectName || "TakeSift Rough Cut").trim() || "TakeSift Rough Cut";
+
+    const toFrames = (sec) => Math.max(0, Math.round((sec * fpsInfo.num) / fpsInfo.den));
+
+    const sourceMap = new Map(sources.map((s) => [s.id, s]));
+    const uniqueSources = [];
+    const seen = new Set();
+    for (const c of clips) {
+      if (seen.has(c.sourceId)) continue;
+      seen.add(c.sourceId);
+      const meta = sourceMap.get(c.sourceId);
+      const maxEnd = Math.max(...clips.filter((x) => x.sourceId === c.sourceId).map((x) => x.end));
+      const assetDurSec = meta?.duration && meta.duration >= maxEnd ? meta.duration : maxEnd + 1;
+      uniqueSources.push({
+        refId: "r" + (uniqueSources.length + 2),
+        id: c.sourceId,
+        name: c.sourceName || c.fileName,
+        fileName: safeBasename(c.fileName, c.sourceId + ".mp4"),
+        durFrames: toFrames(assetDurSec),
+      });
+    }
+    const refBySource = new Map(uniqueSources.map((s) => [s.id, s.refId]));
+
+    let cursorFrames = 0;
+    const spineItems = clips.map((c) => {
+      const startFrames = toFrames(c.start);
+      const endFrames = toFrames(c.end);
+      const durFrames = Math.max(1, endFrames - startFrames);
+      const offsetStr = rationalTime(cursorFrames, fpsInfo);
+      const startStr = rationalTime(startFrames, fpsInfo);
+      const durStr = rationalTime(durFrames, fpsInfo);
+      cursorFrames += durFrames;
+      const markers = c.flags.length
+        ? `\n                <marker start="${startStr}" duration="${rationalTime(1, fpsInfo)}" value="${xmlEscape("Review: " + c.flags.join("; "))}"/>`
+        : "";
+      const noteEl = c.note
+        ? `\n                <note>${xmlEscape(c.note)}</note>`
+        : "";
+      return `              <asset-clip name="${xmlEscape("S" + (c.sectionIndex + 1) + " - " + c.sourceName)}" ref="${refBySource.get(c.sourceId)}" offset="${offsetStr}" start="${startStr}" duration="${durStr}" format="r1">${markers}${noteEl}\n              </asset-clip>`;
+    });
+
+    const totalDurStr = rationalTime(cursorFrames, fpsInfo);
+    const assetsXml = uniqueSources
+      .map(
+        (s) =>
+          `    <asset id="${s.refId}" name="${xmlEscape(s.name)}" src="file:///${encodeURIComponent(s.fileName)}" start="0s" duration="${rationalTime(s.durFrames, fpsInfo)}" hasVideo="1" hasAudio="1" format="r1"/>`,
+      )
+      .join("\n");
+
+    return [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      "<!DOCTYPE fcpxml>",
+      '<fcpxml version="1.9">',
+      "  <resources>",
+      `    <format id="r1" name="FFVideoFormat${height}p${fpsKey}" frameDuration="${fpsInfo.frameDuration}" width="${width}" height="${height}"/>`,
+      assetsXml,
+      "  </resources>",
+      '  <library location="">',
+      `    <event name="${xmlEscape(projectName)}">`,
+      `      <project name="${xmlEscape(projectName)}">`,
+      `        <sequence format="r1" duration="${totalDurStr}" tcStart="0s" tcFormat="NDF">`,
+      "          <spine>",
+      spineItems.join("\n"),
+      "          </spine>",
+      "        </sequence>",
+      "      </project>",
+      "    </event>",
+      "  </library>",
+      "</fcpxml>",
+      "",
+    ].join("\n");
+  }
+
+  function restoreSessionV1(data) {
+    if (
+      !data || typeof data !== "object" || Array.isArray(data) ||
+      Object.keys(data).some((k) => !["format", "version", "script", "captions", "reviewing", "picks", "current"].includes(k)) ||
+      data.format !== "TakeSift session" || data.version !== 1 ||
+      typeof data.script !== "string" || typeof data.captions !== "string" ||
+      data.script.length > MAX_SCRIPT_CHARS || data.captions.length > MAX_CAPTIONS_CHARS ||
+      typeof data.reviewing !== "boolean" || !Array.isArray(data.picks) ||
+      !Number.isInteger(data.current) || data.current < 0
+    )
       throw Error("Invalid or unsupported TakeSift session.");
     const rows = data.reviewing ? rank(data.script, parse(data.captions)) : [];
-    if (data.picks.length !== rows.length ||
-        (rows.length ? data.current >= rows.length : data.current !== 0))
+    if (
+      data.picks.length !== rows.length ||
+      (rows.length ? data.current >= rows.length : data.current !== 0)
+    )
       throw Error("Invalid session position or picks.");
     const chosen = [];
     data.picks.forEach((p, i) => {
@@ -507,313 +2152,1694 @@ const TakeSift = (() => {
       if (!Number.isInteger(p) || p < 0 || !rows[i].takes[p])
         throw Error("Invalid pick for line " + (i + 1));
       const t = rows[i].takes[p];
-      if (chosen.some(u => overlaps(t, u))) throw Error("Session picks overlap.");
+      if (chosen.some((u) => overlapsTime(t, u))) throw Error("Session picks overlap.");
       chosen.push(t);
     });
-    return { script: data.script, captions: data.captions, rows,
-      picks: data.picks.slice(), current: data.current };
+    return {
+      script: data.script,
+      captions: data.captions,
+      rows,
+      picks: data.picks.slice(),
+      current: data.current,
+    };
   }
+
+  function restoreSessionV2(data) {
+    const allowedTop = ["format", "version", "script", "sources", "reviewing", "picks", "current", "ui"];
+    if (
+      !data || typeof data !== "object" || Array.isArray(data) ||
+      Object.keys(data).some((k) => !allowedTop.includes(k)) ||
+      data.format !== "TakeSift session" || data.version !== 2 ||
+      typeof data.script !== "string" || data.script.length > MAX_SCRIPT_CHARS ||
+      !Array.isArray(data.sources) || data.sources.length > MAX_SOURCES ||
+      typeof data.reviewing !== "boolean" || !Array.isArray(data.picks) ||
+      !Number.isInteger(data.current) || data.current < 0
+    )
+      throw Error("Invalid or unsupported TakeSift v2 session.");
+
+    const allowedSourceKeys = ["id", "name", "fileName", "captionName", "duration", "captions", "enabled"];
+    const seenIds = new Set();
+    const sources = data.sources.map((s, idx) => {
+      if (
+        !s || typeof s !== "object" || Array.isArray(s) ||
+        Object.keys(s).some((k) => !allowedSourceKeys.includes(k))
+      )
+        throw Error("Invalid source metadata in session.");
+      if (typeof s.id !== "string" || !s.id.trim() || seenIds.has(s.id))
+        throw Error("Invalid or duplicate source ID in session.");
+      seenIds.add(s.id);
+      if (s.captions !== undefined && (typeof s.captions !== "string" || s.captions.length > MAX_CAPTIONS_CHARS))
+        throw Error("Invalid captions in source " + s.id);
+      if (s.duration != null && (typeof s.duration !== "number" || !Number.isFinite(s.duration) || s.duration <= 0))
+        throw Error("Invalid duration in source " + s.id);
+      return {
+        id: s.id,
+        name: typeof s.name === "string" && s.name.trim() ? s.name.trim() : "Source " + (idx + 1),
+        fileName: typeof s.fileName === "string" ? safeBasename(s.fileName, s.id + ".mp4") : s.id + ".mp4",
+        captionName: typeof s.captionName === "string" ? safeBasename(s.captionName, "") : "",
+        duration: s.duration ?? null,
+        captions: typeof s.captions === "string" ? s.captions : "",
+        enabled: s.enabled !== false,
+      };
+    });
+
+    const rows = data.reviewing ? rankMulti(data.script, sources) : [];
+    if (
+      data.picks.length !== rows.length ||
+      (rows.length ? data.current >= rows.length : data.current !== 0)
+    )
+      throw Error("Invalid session position or selections.");
+
+    const allowedPickKeys = ["sourceId", "start", "end", "trimStart", "trimEnd", "note", "reviewed"];
+    const picks = data.picks.map((p, i) => {
+      if (p === null) return null;
+      if (
+        !p || typeof p !== "object" || Array.isArray(p) ||
+        Object.keys(p).some((k) => !allowedPickKeys.includes(k)) ||
+        typeof p.sourceId !== "string" || !seenIds.has(p.sourceId) ||
+        typeof p.start !== "number" || !Number.isFinite(p.start) ||
+        typeof p.end !== "number" || !Number.isFinite(p.end) || p.end <= p.start
+      )
+        throw Error("Invalid pick for section " + (i + 1));
+      if (p.trimStart !== undefined && (typeof p.trimStart !== "number" || !Number.isFinite(p.trimStart) || p.trimStart < 0))
+        throw Error("Invalid trimStart for section " + (i + 1));
+      if (p.trimEnd !== undefined && (typeof p.trimEnd !== "number" || !Number.isFinite(p.trimEnd)))
+        throw Error("Invalid trimEnd for section " + (i + 1));
+      if (p.note !== undefined && (typeof p.note !== "string" || p.note.length > 2000))
+        throw Error("Invalid note for section " + (i + 1));
+      if (p.reviewed !== undefined && typeof p.reviewed !== "boolean")
+        throw Error("Invalid reviewed flag for section " + (i + 1));
+      const clean = {
+        sourceId: p.sourceId,
+        start: p.start,
+        end: p.end,
+        ...(p.trimStart !== undefined ? { trimStart: p.trimStart } : {}),
+        ...(p.trimEnd !== undefined ? { trimEnd: p.trimEnd } : {}),
+        ...(p.note ? { note: p.note } : {}),
+        ...(p.reviewed ? { reviewed: true } : {}),
+      };
+      const resolved = resolveSelection(rows[i], clean);
+      if (!resolved) throw Error("Saved take not found for section " + (i + 1));
+      return clean;
+    });
+
+    // Reject overlapping selections within the same source.
+    planMulti(rows, picks, sources, { allowPartial: true });
+
+    const ui = data.ui && typeof data.ui === "object" && !Array.isArray(data.ui)
+      ? {
+          filter: ["all", "unpicked", "warnings", "selected"].includes(data.ui.filter) ? data.ui.filter : "all",
+          activeTakeIndex: Number.isInteger(data.ui.activeTakeIndex) && data.ui.activeTakeIndex >= 0 ? data.ui.activeTakeIndex : 0,
+        }
+      : { filter: "all", activeTakeIndex: 0 };
+
+    return {
+      version: 2,
+      script: data.script,
+      sources,
+      rows,
+      picks,
+      current: data.current,
+      ui,
+    };
+  }
+
+  function restoreSession(data) {
+    if (data && typeof data === "object" && !Array.isArray(data) && data.version === 2) {
+      return restoreSessionV2(data);
+    }
+    return restoreSessionV1(data);
+  }
+
   function session(script, captions, rows, picks, current) {
-    const data = { format: "TakeSift session", version: 1, script, captions,
-      reviewing: rows.length > 0, picks: picks.slice(), current };
-    restoreSession(data);
+    const data = {
+      format: "TakeSift session",
+      version: 1,
+      script,
+      captions,
+      reviewing: rows.length > 0,
+      picks: picks.slice(),
+      current,
+    };
+    restoreSessionV1(data);
     return data;
   }
-  return { parse, rank, plan, concat, tokens, compare, overlaps, session, restoreSession, SESSION_LIMIT };
+
+  function sessionV2({ script, sources, rows, picks, current, ui }) {
+    const cleanSources = sources.map((s) => ({
+      id: s.id,
+      name: s.name,
+      fileName: safeBasename(s.fileName, s.id + ".mp4"),
+      captionName: safeBasename(s.captionName || "", ""),
+      duration: Number.isFinite(s.duration) && s.duration > 0 ? clampSec(s.duration) : null,
+      captions: s.captions || "",
+      enabled: s.enabled !== false,
+    }));
+    const data = {
+      format: "TakeSift session",
+      version: 2,
+      script,
+      sources: cleanSources,
+      reviewing: Array.isArray(rows) && rows.length > 0,
+      picks: picks.map((p) => (p ? { ...p } : null)),
+      current,
+      ...(ui ? { ui } : {}),
+    };
+    restoreSessionV2(data);
+    return data;
+  }
+
+  function upgradeV1ToV2(v1) {
+    const src = {
+      id: "src_1",
+      name: "Recording 1",
+      fileName: "source.mp4",
+      captionName: "captions.srt",
+      duration: null,
+      captions: v1.captions,
+      enabled: true,
+    };
+    const rows = v1.rows.length ? rankMulti(v1.script, [src]) : [];
+    const picks = v1.picks.map((idx, i) => {
+      if (idx === null) return null;
+      const oldTake = v1.rows[i]?.takes[idx];
+      if (!oldTake) return null;
+      return {
+        sourceId: "src_1",
+        start: oldTake.start,
+        end: oldTake.end,
+      };
+    });
+    return {
+      version: 2,
+      script: v1.script,
+      sources: [src],
+      rows,
+      picks,
+      current: v1.current,
+      ui: { filter: "all", activeTakeIndex: 0 },
+    };
+  }
+
+  return {
+    VERSION,
+    SESSION_LIMIT,
+    SUPPORTED_FPS,
+    parse,
+    tokens,
+    splitScript,
+    compare,
+    alignWords,
+    overlaps,
+    overlapsTime,
+    candidateId,
+    sanitizeId,
+    safeBasename,
+    stemOf,
+    rank,
+    rankMulti,
+    resolveSelection,
+    plan,
+    planMulti,
+    concat,
+    exportCutListV2,
+    exportCueFold,
+    exportSRT,
+    exportFFconcat,
+    exportFFmpegScript,
+    exportFCPXML,
+    session,
+    sessionV2,
+    restoreSession,
+    upgradeV1ToV2,
+  };
 })();
 if (typeof module !== "undefined") module.exports = TakeSift;
 </script>
   <script>"use strict";
-const $ = (s) => document.querySelector(s),
-  v = $("video"),
-  E = TakeSift;
-const sample = [
-  "The library opens at nine.",
-  "You can borrow 12 books at a time.",
-  "You don't need a card to visit.",
-  "Bring a friend this Saturday.",
-];
-const speech = [
-  "The library opens at night.",
-  sample[0],
-  sample[1].replace("12", "20"),
-  sample[2].replace("don't ", ""),
-  sample[1],
-  sample[2],
-  sample[3].replace("Saturday", "Sunday"),
-  sample[0],
-  sample[3],
-];
-let rows = [],
-  picks = [],
-  current = 0,
-  until = null,
-  url = "";
-function say(s, error = false) {
-  $("#msg").textContent = s;
-  $("#msg").className = error ? "error" : "";
-}
-function stop() {
-  v.pause();
-  until = null;
-}
-function reset() {
-  stop();
-  rows = [];
-  picks = [];
-  current = 0;
-  $("#review").hidden = true;
-  say("");
-}
-function stamp(t) {
-  const ms = Math.round(t * 1000);
-  return (
-    String(Math.floor(ms / 3600000)).padStart(2, "0") +
-    new Date(ms % 3600000).toISOString().slice(13, 23)
-  );
-}
-function el(tag, s) {
-  const n = document.createElement(tag);
-  n.textContent = s;
-  return n;
-}
-function button(s, fn) {
-  const b = el("button", s);
-  b.onclick = fn;
-  return b;
-}
-function detach() {
-  stop();
-  v.removeAttribute("src");
-  v.load();
-  URL.revokeObjectURL(url);
-  url = "";
-  $("#media").value = "";
-  $("#player").hidden = true;
-  if (rows.length) render();
-}
-$("#remove").onclick = detach;
-$("#example").onclick = () => {
-  if (
-    ($("#script").value || $("#subs").value || url) &&
-    !confirm("Replace the current session with the example?")
-  )
-    return;
-  reset();
-  detach();
-  $("#script").value = sample.join("\n");
-  $("#subs").value = speech
-    .map((s, i) =>
-      [
-        i + 1,
-        stamp(i * 5).replace(".", ",") +
-          " --> " +
-          stamp(i * 5 + 3.2).replace(".", ","),
-        s,
-      ].join("\n"),
-    )
-    .join("\n\n");
-  find();
-  say(
-    "Fictional example · Two readings of the opening match exactly. Choose one, then check the changed number on line 2.",
-  );
-};
-function find() {
-  reset();
-  try {
-    rows = E.rank($("#script").value, E.parse($("#subs").value));
-    picks = rows.map(() => null);
-    $("#input").open = false;
-    $("#review").hidden = false;
-    render();
-  } catch (e) {
-    say(e.message, true);
+const TakeSiftDemos = (() => {
+  function fmt(sec) {
+    const ms = Math.round(sec * 1000);
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    const f = ms % 1000;
+    return (
+      String(h).padStart(2, "0") + ":" +
+      String(m).padStart(2, "0") + ":" +
+      String(s).padStart(2, "0") + "," +
+      String(f).padStart(3, "0")
+    );
   }
-}
-$("#match").onclick = find;
-for (const box of [$("#script"), $("#subs")]) box.oninput = reset;
-$("#captions").onchange = async (e) => {
-  const f = e.target.files[0];
-  if (!f) return;
-  e.target.value = "";
-  if (f.size > 2000000)
-    return say("Please use a caption file smaller than 2 MB.", true);
-  try {
-    const s = await f.text();
-    E.parse(s);
-    reset();
-    $("#subs").value = s;
-  } catch (e) {
-    say(e.message, true);
+  function makeSrt(entries) {
+    return entries
+      .map((e, i) => `${i + 1}\n${fmt(e.start)} --> ${fmt(e.end)}\n${e.text}`)
+      .join("\n\n");
   }
-};
-$("#media").onchange = (e) => {
-  const file = e.target.files[0];
-  if (!file) return;
-  stop();
-  URL.revokeObjectURL(url);
-  url = URL.createObjectURL(file);
-  v.src = url;
-  $("#player").hidden = false;
-  say("Recording attached. Check caption timing before exporting.");
-  if (rows.length) render();
-};
-v.onerror = () => {
-  if (url) say("This browser cannot play the recording. Try MP4 or WAV.", true);
-};
-v.ontimeupdate = () => {
-  if (until !== null && v.currentTime >= until) stop();
-};
-async function play(t) {
-  stop();
-  if (!Number.isFinite(v.duration) || t.start >= v.duration)
-    return say("Check the recording duration and caption timing.", true);
-  v.currentTime = t.start;
-  until = t.end;
-  try {
-    await v.play();
-  } catch {
-    say("Could not play this clip.", true);
-  }
-}
-function choose(i) {
-  stop();
-  const t = rows[current].takes[i];
-  const conflict = rows.findIndex(
-    (r, k) =>
-      current !== k && picks[k] != null && E.overlaps(t, r.takes[picks[k]]),
-  );
-  if (conflict >= 0)
-    return say(
-      "This overlaps your pick for line " +
-        (conflict + 1) +
-        ". Clear that pick first.",
-      true,
-    );
-  picks[current] = picks[current] === i ? null : i;
-  say("");
-  render();
-}
-function render() {
-  const nav = $("nav"),
-    cards = $("#cards"),
-    r = rows[current];
-  nav.replaceChildren();
-  cards.replaceChildren();
-  rows.forEach(({ line }, k) => {
-    const b = button(
-      (picks[k] != null ? "✓ " : String(k + 1).padStart(2, "0") + "  ") + line,
-      () => {
-        stop();
-        current = k;
-        say("");
-        render();
-      },
-    );
-    b.setAttribute("aria-current", String(current === k));
-    nav.append(b);
-  });
-  $("#line").textContent = r.line;
-  $("#hint").textContent = !r.takes.length
-    ? "No close match. Check captions or split the script line."
-    : (url ? "Preview each option. " : "Attach a recording to listen. ") +
-      "Scores measure word overlap only.";
-  r.takes.forEach((t, i) => {
-    const card = el("div", ""),
-      top = el("div", ""),
-      actions = el("div", ""),
-      active = picks[current] === i;
-    card.className = "take" + (active ? " chosen" : "");
-    top.className = "bar";
-    top.append(
-      el("time", stamp(t.start) + " – " + stamp(t.end)),
-      el("b", Math.round(t.score * 100) + "% match"),
-    );
-    card.append(top, el("p", t.text));
-    for (const f of t.flags) card.append(el("span", f));
-    if (r.takes.filter((o) => o.score === t.score).length > 1)
-      card.append(el("span", "Tied score · review"));
-    if (url) actions.append(button("▶ Preview", () => play(t)));
-    actions.append(
-      button(active ? "✓ Clear pick" : "Choose take", () => choose(i)),
-    );
-    card.append(actions);
-    cards.append(card);
-  });
-  const n = picks.filter((i) => i != null).length;
-  $("#progress").textContent = n + " / " + rows.length + " selected";
-  $("#total").textContent =
-    rows
-      .reduce((s, r, k) => {
-        const t = r.takes[picks[k]];
-        return t ? s + t.end - t.start : s;
-      }, 0)
-      .toFixed(2) + " s selected";
-  $("#json").disabled = $("#ff").disabled = n !== rows.length;
-}
-function save(ff) {
-  try {
-    const cuts = E.plan(rows, picks);
-    if (
-      url &&
-      (!Number.isFinite(v.duration) ||
-        cuts.some((t) => t.end > v.duration + 0.05))
-    )
-      throw Error("Selected captions extend beyond this recording.");
-    const a = el("a", "");
-    a.href = URL.createObjectURL(
-      new Blob([ff ? E.concat(cuts) : JSON.stringify(cuts, null, 2)], {
-        type: "text/plain",
-      }),
-    );
-    a.download = ff ? "takes.ffconcat" : "takes.json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    say(
-      ff
-        ? "Place takes.ffconcat beside a copy of your recording named source.mp4. See README for the command."
-        : "Saved cut list in script order.",
-    );
-  } catch (e) {
-    say(e.message, true);
-  }
-}
-$("#json").onclick = () => save(false);
-$("#ff").onclick = () => save(true);
-$("#save-session").onclick = () => {
-  try {
-    const data = E.session($("#script").value, $("#subs").value, rows, picks, current);
-    const a = el("a", "");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-    a.download = "takesift-session.json";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    say("Session saved locally. It includes script and captions, but no recording.");
-  } catch (e) { say(e.message, true); }
-};
-$("#open-session").onchange = async (e) => {
-  const f = e.target.files[0];
-  if (!f) return;
-  e.target.value = "";
-  try {
-    if (f.size > E.SESSION_LIMIT) throw Error("Session file is too large.");
-    const restored = E.restoreSession(JSON.parse(await f.text()));
-    if (($("#script").value || $("#subs").value || url) &&
-        !confirm("Replace the current work with this session?")) return;
-    reset();
-    detach();
-    $("#script").value = restored.script;
-    $("#subs").value = restored.captions;
-    rows = restored.rows;
-    picks = restored.picks;
-    current = restored.current;
-    $("#input").open = !rows.length;
-    if (rows.length) {
-      $("#review").hidden = false;
-      render();
-    }
-    say("Session opened. Expand Script & timed captions and choose Attach recording to preview the original recording.");
-  } catch (e) { say("Could not open session. " + e.message, true); }
-};
+
+  // Fictional multi-recording educational script: "How Solar Microgrids Work"
+  // Deliberately exercises:
+  // - Identical timestamps (0.000–3.600) in different recordings
+  // - Repeated exact readings across recordings (rehearsal vs final choice)
+  // - Incorrect digits (12 -> 20, 30 -> 13)
+  // - Missing negation ("don't need" -> "need")
+  // - Repeated phrase / false start
+  // - Filler words ("um", "uh")
+  // - Sentence split across two caption cues
+  const MULTI_SCRIPT = [
+    "Solar microgrids keep local lights on when the main grid fails.",
+    "One shared battery can power 12 households through the night.",
+    "You don't need diesel generators for short evening outages.",
+    "Smart inverters switch over in less than 30 milliseconds.",
+    "Communities track daily solar output on a simple wall display.",
+    "Clean backup power works best when neighbors plan it together.",
+  ].join("\n");
+
+  const MULTI_SOURCES = [
+    {
+      id: "src_main",
+      name: "Studio Main",
+      fileName: "studio-main.mp4",
+      captionName: "studio-main.srt",
+      duration: 28,
+      captions: makeSrt([
+        // Identical timestamp 0.000–3.600 as Studio Pickup!
+        { start: 0.0, end: 3.6, text: "Solar microgrids keep local lights on when the main grid fails." },
+        // Incorrect number: 12 -> 20
+        { start: 4.5, end: 8.1, text: "One shared battery can power 20 households through the night." },
+        // False start / repeated phrase
+        { start: 9.2, end: 13.4, text: "One shared battery one shared battery can power 12 households through the night." },
+        // Missing negation ("don't")
+        { start: 14.5, end: 18.0, text: "You need diesel generators for short evening outages." },
+        // Filler words
+        { start: 19.0, end: 22.8, text: "Um, smart inverters switch over in, uh, less than 30 milliseconds." },
+        // Split across two caption cues (clean ending reading)
+        { start: 23.8, end: 25.4, text: "Clean backup power works best" },
+        { start: 25.6, end: 27.6, text: "when neighbors plan it together." },
+      ]),
+    },
+    {
+      id: "src_pickup",
+      name: "Studio Pickup",
+      fileName: "studio-pickup.mp4",
+      captionName: "studio-pickup.srt",
+      duration: 22,
+      captions: makeSrt([
+        // Same 0.000–3.600 timestamp as Studio Main — exact reading tie!
+        { start: 0.0, end: 3.6, text: "Solar microgrids keep local lights on when the main grid fails." },
+        // Clean take for line 2
+        { start: 4.8, end: 8.3, text: "One shared battery can power 12 households through the night." },
+        // Clean take for line 3
+        { start: 9.4, end: 12.9, text: "You don't need diesel generators for short evening outages." },
+        // Wrong number: 30 -> 13
+        { start: 14.0, end: 17.5, text: "Smart inverters switch over in less than 13 milliseconds." },
+        // Alternate reading of line 5 (minor word diff: "phone" vs "wall")
+        { start: 18.2, end: 21.8, text: "Communities track daily solar output on a simple phone display." },
+      ]),
+    },
+    {
+      id: "src_vo",
+      name: "Desk Voiceover",
+      fileName: "desk-voiceover.mp4",
+      captionName: "desk-voiceover.srt",
+      duration: 16,
+      captions: makeSrt([
+        // Exact clean take for line 4
+        { start: 0.5, end: 4.0, text: "Smart inverters switch over in less than 30 milliseconds." },
+        // Exact clean take for line 5
+        { start: 5.0, end: 8.7, text: "Communities track daily solar output on a simple wall display." },
+        // Partial reading of line 6
+        { start: 9.6, end: 11.4, text: "Clean backup power works best." },
+        // Exact alternate take of line 6
+        { start: 12.0, end: 15.6, text: "Clean backup power works best when neighbors plan it together." },
+      ]),
+    },
+  ];
+
+  // Classic v0.2.0 single-recording library demo
+  const CLASSIC_SCRIPT = [
+    "The library opens at nine.",
+    "You can borrow 12 books at a time.",
+    "You don't need a card to visit.",
+    "Bring a friend this Saturday.",
+  ].join("\n");
+
+  const CLASSIC_SPEECH = [
+    "The library opens at night.",
+    "The library opens at nine.",
+    "You can borrow 20 books at a time.",
+    "You need a card to visit.",
+    "You can borrow 12 books at a time.",
+    "You don't need a card to visit.",
+    "Bring a friend this Sunday.",
+    "The library opens at nine.",
+    "Bring a friend this Saturday.",
+  ];
+
+  const CLASSIC_SOURCES = [
+    {
+      id: "src_1",
+      name: "Library Recording",
+      fileName: "source.mp4",
+      captionName: "takes.srt",
+      duration: 45,
+      captions: makeSrt(
+        CLASSIC_SPEECH.map((text, i) => ({
+          start: i * 5,
+          end: i * 5 + 3.2,
+          text,
+        })),
+      ),
+    },
+  ];
+
+  return {
+    multi: {
+      title: "Solar Microgrids (3 recordings, 6 sections)",
+      script: MULTI_SCRIPT,
+      sources: MULTI_SOURCES,
+    },
+    classic: {
+      title: "Library Announcement (classic v0.2.0 demo)",
+      script: CLASSIC_SCRIPT,
+      sources: CLASSIC_SOURCES,
+    },
+  };
+})();
+if (typeof module !== "undefined") module.exports = TakeSiftDemos;
 </script>
+  <script>"use strict";
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const E = TakeSift;
+  const video = $("#video");
+
+  const PALETTE = [
+    "#1f6f5b",
+    "#2f5ea8",
+    "#9e4a1f",
+    "#6d3f8f",
+    "#1e6b7b",
+    "#8c3b5c",
+    "#5c6f1d",
+    "#46566e",
+  ];
+
+  // State
+  let sources = []; // [{ id, name, fileName, captionName, captions, duration, enabled, url, file, cueCount, editingCaptions }]
+  let rows = [];
+  let picks = []; // Array of null | { sourceId, start, end, trimStart?, trimEnd?, note?, reviewed? }
+  let current = 0;
+  let activeTakeIndex = 0;
+  let sectionFilter = "all";
+  let sourceFilter = "all";
+  let loopEnabled = false;
+  let sourceCounter = 1;
+
+  // Playback state
+  let currentVideoSourceId = null;
+  let stopAt = null;
+  let roughCutQueue = null;
+  let roughCutPos = 0;
+  let pendingPlayToken = 0;
+
+  function say(text, kind = "") {
+    const el = $("#msg");
+    el.textContent = text;
+    el.className = kind;
+  }
+
+  function makeEl(tag, text = "", className = "") {
+    const n = document.createElement(tag);
+    if (text) n.textContent = text;
+    if (className) n.className = className;
+    return n;
+  }
+
+  function btn(text, fn, className = "") {
+    const b = makeEl("button", text, className);
+    b.type = "button";
+    b.onclick = fn;
+    return b;
+  }
+
+  function stamp(t) {
+    const ms = Math.max(0, Math.round(t * 1000));
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    const f = ms % 1000;
+    return (
+      String(h).padStart(2, "0") + ":" +
+      String(m).padStart(2, "0") + ":" +
+      String(s).padStart(2, "0") + "." +
+      String(f).padStart(3, "0")
+    );
+  }
+
+  function shortStamp(t) {
+    const ms = Math.max(0, Math.round(t * 1000));
+    const m = Math.floor(ms / 60000);
+    const s = Math.floor((ms % 60000) / 1000);
+    const d = Math.floor((ms % 1000) / 100);
+    return `${m}:${String(s).padStart(2, "0")}.${d}`;
+  }
+
+  function sourceColor(sourceId) {
+    const idx = sources.findIndex((s) => s.id === sourceId);
+    return PALETTE[(idx >= 0 ? idx : 0) % PALETTE.length];
+  }
+
+  function getSource(id) {
+    return sources.find((s) => s.id === id) || null;
+  }
+
+  function nextSourceId() {
+    while (sources.some((s) => s.id === "src_" + sourceCounter)) sourceCounter++;
+    return "src_" + sourceCounter++;
+  }
+
+  function stopPlayback() {
+    pendingPlayToken++;
+    stopAt = null;
+    roughCutQueue = null;
+    roughCutPos = 0;
+    video.pause();
+    $("#timeline-status").textContent = "";
+  }
+
+  function clearReview() {
+    stopPlayback();
+    rows = [];
+    picks = [];
+    current = 0;
+    activeTakeIndex = 0;
+    sourceFilter = "all";
+    $("#review").hidden = true;
+  }
+
+  function detachSourceMedia(src) {
+    if (src.url) {
+      if (currentVideoSourceId === src.id) {
+        stopPlayback();
+        video.removeAttribute("src");
+        video.load();
+        currentVideoSourceId = null;
+      }
+      URL.revokeObjectURL(src.url);
+      src.url = "";
+      src.file = null;
+    }
+  }
+
+  function detachAllMedia() {
+    for (const s of sources) detachSourceMedia(s);
+    currentVideoSourceId = null;
+    video.removeAttribute("src");
+    video.load();
+  }
+
+  function probeDuration(url, src) {
+    const probe = document.createElement("video");
+    probe.preload = "metadata";
+    probe.muted = true;
+    probe.onloadedmetadata = () => {
+      if (Number.isFinite(probe.duration) && probe.duration > 0) {
+        src.duration = Math.round(probe.duration * 1000) / 1000;
+        renderSources();
+        if (rows.length) renderCenter();
+      }
+      probe.removeAttribute("src");
+      probe.load();
+    };
+    probe.onerror = () => {
+      probe.removeAttribute("src");
+      probe.load();
+    };
+    probe.src = url;
+  }
+
+  function attachMediaToSource(src, file) {
+    detachSourceMedia(src);
+    src.url = URL.createObjectURL(file);
+    src.file = file;
+    src.fileName = E.safeBasename(file.name, src.id + ".mp4");
+    if (!src.name || /^Recording \d+$/.test(src.name)) {
+      src.name = E.stemOf(file.name)
+        .replace(/-/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase()) || src.name;
+    }
+    probeDuration(src.url, src);
+  }
+
+  function attachCaptionsToSource(src, captionName, text) {
+    const parsed = E.parse(text);
+    src.captionName = E.safeBasename(captionName, src.id + ".srt");
+    src.captions = text;
+    src.cueCount = parsed.length;
+    return parsed.length;
+  }
+
+  function countCuesSafe(text) {
+    if (!text || !text.trim()) return 0;
+    try { return E.parse(text).length; } catch { return -1; }
+  }
+
+  function updateScriptCount() {
+    const lines = E.splitScript($("#script").value);
+    $("#script-count").textContent = lines.length + (lines.length === 1 ? " section" : " sections");
+  }
+
+  function pairingStatus(src) {
+    const hasMedia = Boolean(src.url);
+    const hasCaps = Boolean(src.captions && src.captions.trim() && src.cueCount > 0);
+    if (hasMedia && hasCaps) return { cls: "paired", label: "Paired" };
+    if (!hasMedia && hasCaps) return { cls: "missing-media", label: "Captions ready · attach media" };
+    if (hasMedia && !hasCaps) return { cls: "missing-captions", label: "Media only · add captions" };
+    return { cls: "missing-captions", label: "Incomplete" };
+  }
+
+  function renderSources() {
+    const list = $("#sources-list");
+    list.replaceChildren();
+
+    const pairedCount = sources.filter((s) => s.enabled && s.cueCount > 0).length;
+    const mediaCount = sources.filter((s) => s.url).length;
+    $("#paired-count").textContent = `${sources.length} sources · ${pairedCount} searchable`;
+    $("#source-summary").textContent = sources.length
+      ? `${sources.length} source${sources.length === 1 ? "" : "s"} · ${pairedCount} with captions · ${mediaCount} media attached`
+      : "No recordings yet · click Multi-source demo or add files below";
+
+    if (!sources.length) {
+      list.append(makeEl("p", "No sources added yet. Add recordings and SRT/WebVTT transcripts above, or load the built-in Multi-source demo.", "muted"));
+      return;
+    }
+
+    sources.forEach((src) => {
+      const card = makeEl("div", "", "source-row" + (src.enabled ? "" : " disabled"));
+      const top = makeEl("div", "", "source-row-top");
+
+      const dot = makeEl("span", "", "color-dot");
+      dot.style.background = sourceColor(src.id);
+
+      const enChk = document.createElement("input");
+      enChk.type = "checkbox";
+      enChk.checked = src.enabled;
+      enChk.title = "Include this recording when matching";
+      enChk.onchange = () => {
+        src.enabled = enChk.checked;
+        clearReview();
+        renderSources();
+      };
+
+      const nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.className = "source-name-input";
+      nameInput.value = src.name;
+      nameInput.setAttribute("aria-label", "Display name for " + src.fileName);
+      nameInput.onchange = () => {
+        const val = nameInput.value.trim();
+        if (val) src.name = val;
+        nameInput.value = src.name;
+        if (rows.length) {
+          for (const r of rows) {
+            for (const t of r.takes) {
+              if (t.sourceId === src.id) t.sourceName = src.name;
+            }
+          }
+          renderAllReview();
+        }
+      };
+
+      const status = pairingStatus(src);
+      const pill = makeEl("span", status.label, "pair-pill " + status.cls);
+
+      const actions = makeEl("div", "", "source-row-actions");
+      const mediaLbl = makeEl("label", src.url ? "Replace media" : "Attach media", "btn btn-sm");
+      const mediaIn = document.createElement("input");
+      mediaIn.type = "file";
+      mediaIn.accept = "video/*,audio/*";
+      mediaIn.onchange = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        e.target.value = "";
+        attachMediaToSource(src, f);
+        say(`Attached ${f.name} to ${src.name}.`, "ok");
+        renderSources();
+        if (rows.length) renderAllReview();
+      };
+      mediaLbl.append(mediaIn);
+      actions.append(mediaLbl);
+
+      if (src.url) {
+        actions.append(btn("Detach", () => {
+          detachSourceMedia(src);
+          renderSources();
+          if (rows.length) renderAllReview();
+        }, "btn-sm"));
+      }
+
+      actions.append(btn("Remove", () => {
+        detachSourceMedia(src);
+        sources = sources.filter((x) => x.id !== src.id);
+        clearReview();
+        renderSources();
+      }, "btn-sm danger-btn"));
+
+      top.append(enChk, dot, nameInput, pill, actions);
+
+      const meta = makeEl("div", "", "source-row-meta");
+      const fileSpan = makeEl(
+        "span",
+        `File: ${src.fileName || "—"}${src.duration ? " (" + shortStamp(src.duration) + ")" : ""}`,
+      );
+      const capSpan = makeEl(
+        "span",
+        src.cueCount > 0
+          ? `Captions: ${src.captionName || "pasted"} (${src.cueCount} cues)`
+          : src.cueCount === -1
+            ? "Captions: invalid format"
+            : "Captions: none",
+      );
+
+      const capLbl = makeEl("label", src.captions ? "Replace SRT/VTT" : "Attach SRT/VTT", "btn btn-sm");
+      const capIn = document.createElement("input");
+      capIn.type = "file";
+      capIn.accept = ".srt,.vtt";
+      capIn.onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        e.target.value = "";
+        if (f.size > 2000000) return say("Please use a caption file smaller than 2 MB.", "error");
+        try {
+          const text = await f.text();
+          const n = attachCaptionsToSource(src, f.name, text);
+          clearReview();
+          say(`Loaded ${n} cues from ${f.name} into ${src.name}.`, "ok");
+          renderSources();
+        } catch (err) {
+          say(`${f.name}: ${err.message}`, "error");
+        }
+      };
+      capLbl.append(capIn);
+
+      const togglePaste = btn(src.editingCaptions ? "Hide text" : "Edit text", () => {
+        src.editingCaptions = !src.editingCaptions;
+        renderSources();
+      }, "btn-sm");
+
+      meta.append(fileSpan, capSpan, capLbl, togglePaste);
+
+      // Manual re-pairing dropdown: swap captions with another source if auto-pairing guessed wrong
+      if (sources.length > 1) {
+        const repair = document.createElement("select");
+        repair.setAttribute("aria-label", "Swap captions with another source");
+        const firstOpt = makeEl("option", "Swap captions with…");
+        firstOpt.value = "";
+        repair.append(firstOpt);
+        for (const other of sources) {
+          if (other.id === src.id) continue;
+          const opt = makeEl("option", other.name);
+          opt.value = other.id;
+          repair.append(opt);
+        }
+        repair.onchange = () => {
+          const target = getSource(repair.value);
+          if (!target) return;
+          const tmpCaps = src.captions, tmpName = src.captionName, tmpCues = src.cueCount;
+          src.captions = target.captions;
+          src.captionName = target.captionName;
+          src.cueCount = target.cueCount;
+          target.captions = tmpCaps;
+          target.captionName = tmpName;
+          target.cueCount = tmpCues;
+          clearReview();
+          say(`Swapped captions between ${src.name} and ${target.name}.`, "ok");
+          renderSources();
+        };
+        meta.append(repair);
+      }
+
+      card.append(top, meta);
+
+      if (src.editingCaptions) {
+        const box = makeEl("div", "", "caption-edit-box");
+        const ta = document.createElement("textarea");
+        ta.placeholder = "Paste UTF-8 SRT or WebVTT captions for " + src.name;
+        ta.value = src.captions;
+        ta.oninput = () => {
+          src.captions = ta.value;
+          src.cueCount = countCuesSafe(ta.value);
+          clearReview();
+          if (!src.captionName) src.captionName = "pasted.srt";
+        };
+        ta.onblur = () => renderSources();
+        box.append(ta);
+        card.append(box);
+      }
+
+      list.append(card);
+    });
+  }
+
+  // Batch add media with automatic filename-stem pairing
+  $("#add-media").onchange = (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (!files.length) return;
+    let paired = 0, added = 0;
+    for (const file of files) {
+      const stem = E.stemOf(file.name);
+      const match = sources.find((s) => !s.url && s.captionName && E.stemOf(s.captionName) === stem);
+      if (match) {
+        attachMediaToSource(match, file);
+        paired++;
+      } else {
+        const id = nextSourceId();
+        const src = {
+          id,
+          name: E.stemOf(file.name).replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Recording " + sources.length,
+          fileName: E.safeBasename(file.name, id + ".mp4"),
+          captionName: "",
+          captions: "",
+          duration: null,
+          enabled: true,
+          url: "",
+          file: null,
+          cueCount: 0,
+          editingCaptions: false,
+        };
+        attachMediaToSource(src, file);
+        sources.push(src);
+        added++;
+      }
+    }
+    clearReview();
+    renderSources();
+    say(`Added ${files.length} recording${files.length === 1 ? "" : "s"} (${paired} auto-paired, ${added} new).`, "ok");
+  };
+
+  // Batch add transcripts with automatic filename-stem pairing
+  $("#add-captions").onchange = async (e) => {
+    const files = [...e.target.files];
+    e.target.value = "";
+    if (!files.length) return;
+    let paired = 0, added = 0;
+    const errors = [];
+    for (const file of files) {
+      if (file.size > 2000000) {
+        errors.push(`${file.name} exceeds 2 MB`);
+        continue;
+      }
+      try {
+        const text = await file.text();
+        E.parse(text);
+        const stem = E.stemOf(file.name);
+        const match = sources.find((s) => !s.captions && s.fileName && E.stemOf(s.fileName) === stem);
+        if (match) {
+          attachCaptionsToSource(match, file.name, text);
+          paired++;
+        } else {
+          const id = nextSourceId();
+          const src = {
+            id,
+            name: E.stemOf(file.name).replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Transcript " + sources.length,
+            fileName: stem + ".mp4",
+            captionName: E.safeBasename(file.name, id + ".srt"),
+            captions: text,
+            duration: null,
+            enabled: true,
+            url: "",
+            file: null,
+            cueCount: E.parse(text).length,
+            editingCaptions: false,
+          };
+          sources.push(src);
+          added++;
+        }
+      } catch (err) {
+        errors.push(`${file.name}: ${err.message}`);
+      }
+    }
+    clearReview();
+    renderSources();
+    if (errors.length) {
+      say("Some transcripts failed: " + errors.join(" | "), "error");
+    } else {
+      say(`Added ${files.length} transcript${files.length === 1 ? "" : "s"} (${paired} auto-paired, ${added} new).`, "ok");
+    }
+  };
+
+  $("#add-blank-source").onclick = () => {
+    const id = nextSourceId();
+    const num = sources.length + 1;
+    sources.push({
+      id,
+      name: "Recording " + num,
+      fileName: "recording-" + num + ".mp4",
+      captionName: "",
+      captions: "",
+      duration: null,
+      enabled: true,
+      url: "",
+      file: null,
+      cueCount: 0,
+      editingCaptions: true,
+    });
+    clearReview();
+    renderSources();
+  };
+
+  $("#script").oninput = () => {
+    updateScriptCount();
+    clearReview();
+  };
+
+  // Load built-in demos
+  function loadDemo(demo) {
+    if ((sources.length || $("#script").value.trim()) && !confirm("Replace the current project with the demo?")) return;
+    detachAllMedia();
+    clearReview();
+    sourceCounter = 1;
+    $("#script").value = demo.script;
+    sources = demo.sources.map((s) => ({
+      ...s,
+      enabled: true,
+      url: "",
+      file: null,
+      cueCount: countCuesSafe(s.captions),
+      editingCaptions: false,
+    }));
+    updateScriptCount();
+    renderSources();
+    findTakes();
+    say(`Loaded fictional demo: ${demo.title}. Compare takes across recordings, inspect flags, adjust in/out bounds, or export.`, "ok");
+  }
+
+  $("#demo-multi").onclick = () => loadDemo(TakeSiftDemos.multi);
+  $("#demo-classic").onclick = () => loadDemo(TakeSiftDemos.classic);
+
+  function findTakes() {
+    clearReview();
+    try {
+      rows = E.rankMulti($("#script").value, sources);
+      picks = rows.map(() => null);
+      current = 0;
+      activeTakeIndex = 0;
+      $("#input-panel").open = false;
+      $("#review").hidden = false;
+      populateSourceFilter();
+      renderAllReview();
+      const totalCands = rows.reduce((s, r) => s + r.takes.length, 0);
+      say(`Found ${totalCands} candidate takes across ${sources.filter((s) => s.enabled && s.cueCount > 0).length} source(s).`, "ok");
+    } catch (err) {
+      say(err.message, "error");
+      $("#input-panel").open = true;
+    }
+  }
+  $("#match").onclick = findTakes;
+
+  function populateSourceFilter() {
+    const sel = $("#source-filter");
+    sel.replaceChildren();
+    const allOpt = makeEl("option", "All sources");
+    allOpt.value = "all";
+    sel.append(allOpt);
+    for (const s of sources.filter((x) => x.enabled && x.cueCount > 0)) {
+      const opt = makeEl("option", s.name);
+      opt.value = s.id;
+      sel.append(opt);
+    }
+    sel.value = sourceFilter;
+  }
+
+  $("#source-filter").onchange = () => {
+    sourceFilter = $("#source-filter").value;
+    renderRightPanel();
+  };
+
+  function resolvedPick(sectionIdx) {
+    if (!rows[sectionIdx] || !picks[sectionIdx]) return null;
+    try { return E.resolveSelection(rows[sectionIdx], picks[sectionIdx]); } catch { return null; }
+  }
+
+  function hasWarning(sectionIdx) {
+    const r = rows[sectionIdx];
+    const rp = resolvedPick(sectionIdx);
+    if (r.missing) return true;
+    if (rp && !rp.reviewed && rp.take.status !== "exact_transcript_match") return true;
+    if (!rp && r.warnings.length) return true;
+    return false;
+  }
+
+  function ensureActiveTakeIndex() {
+    const r = rows[current];
+    if (!r || !r.takes.length) {
+      activeTakeIndex = 0;
+      return;
+    }
+    const rp = resolvedPick(current);
+    if (activeTakeIndex >= r.takes.length || activeTakeIndex < 0) {
+      activeTakeIndex = rp ? rp.takeIndex : 0;
+    }
+  }
+
+  function selectSection(idx) {
+    if (idx < 0 || idx >= rows.length) return;
+    stopPlayback();
+    current = idx;
+    const rp = resolvedPick(current);
+    activeTakeIndex = rp ? rp.takeIndex : 0;
+    renderAllReview();
+  }
+
+  function renderLeftPanel() {
+    const nav = $("#section-nav");
+    nav.replaceChildren();
+
+    let doneCount = 0, warnCount = 0, missCount = 0;
+    rows.forEach((r, idx) => {
+      const rp = resolvedPick(idx);
+      if (rp) doneCount++;
+      if (r.missing) missCount++;
+      if (hasWarning(idx)) warnCount++;
+
+      if (sectionFilter === "unpicked" && rp) return;
+      if (sectionFilter === "selected" && !rp) return;
+      if (sectionFilter === "warnings" && !hasWarning(idx)) return;
+
+      const item = makeEl("button", "", "nav-item");
+      item.type = "button";
+      item.setAttribute("aria-current", String(idx === current));
+      item.onclick = () => selectSection(idx);
+
+      const top = makeEl("div", "", "nav-item-top");
+      const icon = rp
+        ? (rp.take.status === "exact_transcript_match" || rp.reviewed ? "✓ " : "⚠ ")
+        : r.missing
+          ? "✕ "
+          : "○ ";
+      top.append(makeEl("span", icon + String(idx + 1).padStart(2, "0")));
+      if (rp) {
+        const badge = makeEl("span", rp.take.sourceName, "mini-src");
+        badge.style.background = sourceColor(rp.sourceId);
+        top.append(badge);
+      } else if (r.missing) {
+        top.append(makeEl("span", "NO MATCH"));
+      } else {
+        top.append(makeEl("span", `${r.takes.length} take${r.takes.length === 1 ? "" : "s"}`));
+      }
+
+      item.append(top, makeEl("span", r.line, "nav-item-text"));
+      nav.append(item);
+    });
+
+    $("#progress").textContent = `${doneCount} / ${rows.length} selected`;
+    const wEl = $("#warnings-count");
+    wEl.textContent = `${warnCount} to review`;
+    wEl.hidden = warnCount === 0;
+    const mEl = $("#missing-count");
+    mEl.textContent = `${missCount} missing`;
+    mEl.hidden = missCount === 0;
+  }
+
+  function renderDiff(take) {
+    const view = $("#diff-view");
+    const list = $("#evidence-list");
+    const statusEl = $("#active-status");
+    view.replaceChildren();
+    list.replaceChildren();
+
+    if (!take) {
+      statusEl.textContent = "No candidate";
+      statusEl.className = "status-tag critical";
+      view.append(makeEl("span", "No transcript window matched this script line above the 45% threshold.", "muted"));
+      return;
+    }
+
+    if (take.status === "exact_transcript_match") {
+      statusEl.textContent = "EXACT TRANSCRIPT MATCH · " + Math.round(take.score * 100) + "%";
+      statusEl.className = "status-tag exact";
+    } else if (take.status === "critical_review") {
+      statusEl.textContent = "CRITICAL REVIEW · " + Math.round(take.score * 100) + "%";
+      statusEl.className = "status-tag critical";
+    } else {
+      statusEl.textContent = "NEEDS REVIEW · " + Math.round(take.score * 100) + "%";
+      statusEl.className = "status-tag warn";
+    }
+
+    for (const d of take.diff || []) {
+      if (d.kind === "match") {
+        view.append(makeEl("span", d.spoken, "tok tok-match"));
+      } else if (d.kind === "missing") {
+        const s = makeEl("span", d.script, "tok tok-missing");
+        s.title = "Missing from spoken transcript";
+        view.append(s);
+      } else if (d.kind === "extra") {
+        const s = makeEl("span", "+" + d.spoken, "tok tok-extra");
+        s.title = "Extra spoken word";
+        view.append(s);
+      } else if (d.kind === "changed") {
+        const s = makeEl("span", `${d.script}→${d.spoken}`, "tok tok-changed");
+        s.title = `Script "${d.script}" heard as "${d.spoken}"`;
+        view.append(s);
+      }
+    }
+
+    for (const exp of take.explanations || []) {
+      list.append(makeEl("li", exp));
+    }
+    if (take.tied) {
+      list.append(makeEl("li", "Multiple candidates share this similarity score — listen to choose the best performance."));
+    }
+  }
+
+  function effectiveRangeForActive() {
+    const r = rows[current];
+    const take = r?.takes[activeTakeIndex];
+    if (!take) return null;
+    const rp = resolvedPick(current);
+    const isChosen = rp && rp.takeIndex === activeTakeIndex;
+    return {
+      start: isChosen ? rp.start : take.start,
+      end: isChosen ? rp.end : take.end,
+      originalStart: take.start,
+      originalEnd: take.end,
+      isChosen,
+      note: isChosen ? rp.note : "",
+      reviewed: isChosen ? rp.reviewed : false,
+      trimmed: isChosen ? rp.trimmed : false,
+    };
+  }
+
+  function renderCenter() {
+    const r = rows[current];
+    if (!r) return;
+    ensureActiveTakeIndex();
+    const take = r.takes[activeTakeIndex] || null;
+
+    $("#section-badge").textContent = `SECTION ${current + 1} OF ${rows.length}`;
+    $("#line").textContent = r.line;
+    $("#prev-section").disabled = current <= 0;
+    $("#next-section").disabled = current >= rows.length - 1;
+    $("#prev-take").disabled = !take || activeTakeIndex <= 0;
+    $("#next-take").disabled = !take || activeTakeIndex >= r.takes.length - 1;
+
+    const pill = $("#player-source-pill");
+    const fileLabel = $("#player-file-label");
+    const reconnectLbl = $("#reconnect-label");
+    const placeholder = $("#player-placeholder");
+
+    if (take) {
+      const src = getSource(take.sourceId);
+      pill.textContent = take.sourceName;
+      pill.style.background = sourceColor(take.sourceId);
+      fileLabel.textContent = `${take.fileName} · ${stamp(take.start)} – ${stamp(take.end)}`;
+      if (src?.url) {
+        video.hidden = false;
+        placeholder.hidden = true;
+        reconnectLbl.hidden = true;
+        if (currentVideoSourceId !== src.id) {
+          video.src = src.url;
+          currentVideoSourceId = src.id;
+        }
+      } else {
+        video.hidden = true;
+        placeholder.hidden = false;
+        reconnectLbl.hidden = !src;
+        $("#placeholder-text").textContent = `Attach "${take.fileName}" to preview this take locally. Text comparison works without media.`;
+      }
+      $("#play-take").disabled = !src?.url;
+      $("#nudge-back").disabled = !src?.url;
+      $("#nudge-fwd").disabled = !src?.url;
+    } else {
+      pill.textContent = "No match";
+      pill.style.background = "#9c2222";
+      fileLabel.textContent = "";
+      video.hidden = true;
+      placeholder.hidden = false;
+      reconnectLbl.hidden = true;
+      $("#placeholder-text").textContent = "No candidate take matched this section. Check your captions or split the script line.";
+      $("#play-take").disabled = true;
+      $("#nudge-back").disabled = true;
+      $("#nudge-fwd").disabled = true;
+    }
+
+    renderDiff(take);
+
+    const eff = effectiveRangeForActive();
+    const inEl = $("#in-input"), outEl = $("#out-input"), durEl = $("#trim-duration");
+    const toggleBtn = $("#toggle-select"), resetBtn = $("#reset-trim");
+    const noteEl = $("#review-note"), revEl = $("#mark-reviewed");
+
+    if (eff) {
+      inEl.value = eff.start.toFixed(3);
+      outEl.value = eff.end.toFixed(3);
+      inEl.disabled = outEl.disabled = !eff.isChosen;
+      durEl.textContent = (eff.end - eff.start).toFixed(2) + "s" + (eff.trimmed ? " (trimmed)" : "");
+      resetBtn.disabled = !eff.isChosen || !eff.trimmed;
+      toggleBtn.disabled = false;
+      toggleBtn.textContent = eff.isChosen ? "✓ Clear pick" : "Choose take";
+      noteEl.value = eff.note;
+      noteEl.disabled = !eff.isChosen;
+      revEl.checked = eff.reviewed;
+      revEl.disabled = !eff.isChosen;
+      document.querySelectorAll("[data-trim]").forEach((b) => { b.disabled = !eff.isChosen; });
+    } else {
+      inEl.value = ""; outEl.value = "";
+      inEl.disabled = outEl.disabled = true;
+      durEl.textContent = "0.00s";
+      resetBtn.disabled = true;
+      toggleBtn.disabled = true;
+      toggleBtn.textContent = "Choose take";
+      noteEl.value = "";
+      noteEl.disabled = true;
+      revEl.checked = false;
+      revEl.disabled = true;
+      document.querySelectorAll("[data-trim]").forEach((b) => { b.disabled = true; });
+    }
+  }
+
+  function renderRightPanel() {
+    const r = rows[current];
+    const cards = $("#cards");
+    cards.replaceChildren();
+    if (!r) return;
+
+    const visible = r.takes
+      .map((t, idx) => ({ t, idx }))
+      .filter(({ t }) => sourceFilter === "all" || t.sourceId === sourceFilter);
+
+    $("#take-count").textContent = `(${visible.length}${sourceFilter !== "all" ? "/" + r.takes.length : ""})`;
+    $("#hint").textContent = !r.takes.length
+      ? "No close match found across enabled recordings."
+      : `Comparing ${r.sourceCount} source${r.sourceCount === 1 ? "" : "s"}. Scores measure word overlap only.`;
+
+    const rp = resolvedPick(current);
+
+    for (const { t, idx } of visible) {
+      const isChosen = rp && rp.takeIndex === idx;
+      const isInspecting = idx === activeTakeIndex;
+
+      const card = makeEl("div", "", "take-card" + (isChosen ? " chosen" : "") + (isInspecting ? " inspecting" : ""));
+      card.onclick = (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        activeTakeIndex = idx;
+        renderCenter();
+        renderRightPanel();
+      };
+
+      const top = makeEl("div", "", "take-top");
+      const sPill = makeEl("span", t.sourceName, "source-pill");
+      sPill.style.background = sourceColor(t.sourceId);
+      const score = makeEl("span", `${Math.round(t.score * 100)}% match`, "take-score");
+      top.append(sPill, score);
+
+      const times = makeEl("div", `${stamp(t.start)} – ${stamp(t.end)}  (${t.duration.toFixed(2)}s)`, "take-times");
+      const text = makeEl("p", t.text, "take-text");
+
+      const flagsWrap = makeEl("div", "", "flags-wrap");
+      if (t.status === "exact_transcript_match") {
+        flagsWrap.append(makeEl("span", "Exact transcript match", "flag-badge exact"));
+      }
+      for (const f of t.flags) {
+        flagsWrap.append(makeEl("span", f, "flag-badge"));
+      }
+      if (t.tied) {
+        flagsWrap.append(makeEl("span", "Tied score · listen", "flag-badge tie"));
+      }
+
+      const actions = makeEl("div", "", "take-actions");
+      const src = getSource(t.sourceId);
+      if (src?.url) {
+        actions.append(btn("▶ Preview", () => {
+          activeTakeIndex = idx;
+          renderCenter();
+          renderRightPanel();
+          playRange(src, isChosen ? rp.start : t.start, isChosen ? rp.end : t.end);
+        }, "btn-sm"));
+      }
+      actions.append(btn(isChosen ? "✓ Clear" : "Select", () => chooseTake(idx), "btn-sm" + (isChosen ? "" : " primary")));
+
+      card.append(top, times, text, flagsWrap, actions);
+      cards.append(card);
+    }
+  }
+
+  function renderTimeline() {
+    const track = $("#timeline-track");
+    track.replaceChildren();
+
+    let totalMs = 0;
+    const validClips = [];
+    rows.forEach((r, idx) => {
+      const rp = resolvedPick(idx);
+      if (rp) {
+        const durMs = Math.max(0, Math.round((rp.end - rp.start) * 1000));
+        totalMs += durMs;
+        validClips.push({ idx, r, rp, durMs });
+      }
+    });
+
+    rows.forEach((r, idx) => {
+      const rp = resolvedPick(idx);
+      const tile = makeEl("button", "", "tl-clip" + (rp ? "" : " empty") + (idx === current ? " active" : ""));
+      tile.type = "button";
+      tile.setAttribute("role", "listitem");
+      tile.onclick = () => selectSection(idx);
+
+      if (rp) {
+        const dur = rp.end - rp.start;
+        tile.style.background = sourceColor(rp.sourceId);
+        tile.style.flex = `${Math.max(1, dur)} 1 90px`;
+        tile.title = `Section ${idx + 1}: ${rp.take.sourceName} (${stamp(rp.start)}–${stamp(rp.end)})`;
+        tile.append(
+          makeEl("strong", `S${idx + 1} · ${dur.toFixed(1)}s`),
+          makeEl("span", rp.take.sourceName),
+        );
+      } else {
+        tile.style.flex = "0.7 1 76px";
+        tile.title = `Section ${idx + 1}: not yet selected`;
+        tile.append(
+          makeEl("strong", `S${idx + 1}`),
+          makeEl("span", r.missing ? "No match" : "Unpicked"),
+        );
+      }
+      track.append(tile);
+    });
+
+    const ready = validClips.length === rows.length && rows.length > 0;
+    $("#total").textContent = (totalMs / 1000).toFixed(2) + " s total";
+    $("#play-rough-cut").disabled = validClips.length === 0;
+    for (const id of ["#export-json", "#export-cuefold", "#export-srt", "#export-ffconcat", "#export-ffmpeg-script", "#export-fcpxml"]) {
+      $(id).disabled = !ready;
+    }
+  }
+
+  function renderAllReview() {
+    if (!rows.length) return;
+    renderLeftPanel();
+    renderCenter();
+    renderRightPanel();
+    renderTimeline();
+  }
+
+  function chooseTake(idx) {
+    stopPlayback();
+    const r = rows[current];
+    const take = r?.takes[idx];
+    if (!take) return;
+    const existing = picks[current];
+    if (
+      existing &&
+      existing.sourceId === take.sourceId &&
+      Math.abs(existing.start - take.start) < 0.001 &&
+      Math.abs(existing.end - take.end) < 0.001
+    ) {
+      picks[current] = null;
+      say(`Cleared pick for section ${current + 1}.`);
+      renderAllReview();
+      return;
+    }
+
+    // Check overlap within the SAME source only.
+    for (let k = 0; k < rows.length; k++) {
+      if (k === current || !picks[k]) continue;
+      const other = resolvedPick(k);
+      if (other && other.sourceId === take.sourceId && E.overlapsTime(take, other)) {
+        say(`Overlaps section ${k + 1} inside ${take.sourceName}. Clear that pick or adjust bounds first.`, "error");
+        return;
+      }
+    }
+
+    picks[current] = {
+      sourceId: take.sourceId,
+      start: take.start,
+      end: take.end,
+    };
+    activeTakeIndex = idx;
+    say(`Selected ${take.sourceName} (${shortStamp(take.start)}–${shortStamp(take.end)}) for section ${current + 1}.`, "ok");
+    renderAllReview();
+  }
+
+  function applyTrim(newStart, newEnd) {
+    const rp = resolvedPick(current);
+    if (!rp) return;
+    const s = Math.max(0, Math.round(newStart * 1000) / 1000);
+    const e = Math.round(newEnd * 1000) / 1000;
+    if (!(e > s + 0.05)) return say("Out point must be at least 0.05s after In point.", "error");
+    const src = getSource(rp.sourceId);
+    if (src?.duration && e > src.duration + 0.05) {
+      return say(`Out point exceeds ${src.name} duration (${src.duration.toFixed(2)}s).`, "error");
+    }
+    for (let k = 0; k < rows.length; k++) {
+      if (k === current || !picks[k]) continue;
+      const other = resolvedPick(k);
+      if (other && other.sourceId === rp.sourceId && s < other.end && other.start < e) {
+        return say(`Trimmed range overlaps section ${k + 1} inside ${src?.name || rp.sourceId}.`, "error");
+      }
+    }
+    picks[current] = {
+      ...picks[current],
+      trimStart: s,
+      trimEnd: e,
+    };
+    say("");
+    renderAllReview();
+  }
+
+  async function waitForMetadata(el, token) {
+    if (Number.isFinite(el.duration) && el.duration > 0 && el.readyState >= 1) return true;
+    return new Promise((resolve) => {
+      const done = (ok) => {
+        el.removeEventListener("loadedmetadata", onLoad);
+        el.removeEventListener("error", onErr);
+        resolve(ok && token === pendingPlayToken);
+      };
+      const onLoad = () => done(true);
+      const onErr = () => done(false);
+      el.addEventListener("loadedmetadata", onLoad, { once: true });
+      el.addEventListener("error", onErr, { once: true });
+    });
+  }
+
+  async function playRange(src, start, end, isRoughCut = false) {
+    if (!src?.url) {
+      say(`Attach "${src?.fileName || "the recording"}" to preview playback.`, "error");
+      if (isRoughCut) stopPlayback();
+      return;
+    }
+    const token = ++pendingPlayToken;
+    video.pause();
+    video.hidden = false;
+    $("#player-placeholder").hidden = true;
+    if (currentVideoSourceId !== src.id) {
+      video.src = src.url;
+      currentVideoSourceId = src.id;
+      const ok = await waitForMetadata(video, token);
+      if (!ok) return;
+    } else if (!Number.isFinite(video.duration)) {
+      const ok = await waitForMetadata(video, token);
+      if (!ok) return;
+    }
+    if (token !== pendingPlayToken) return;
+    if (start >= video.duration) {
+      say(`Timestamp ${start.toFixed(2)}s exceeds ${src.name} duration.`, "error");
+      if (isRoughCut) stopPlayback();
+      return;
+    }
+    video.currentTime = Math.max(0, start);
+    stopAt = Math.min(end, video.duration);
+    try {
+      await video.play();
+    } catch {
+      say("Browser could not start playback for this file.", "error");
+      if (isRoughCut) stopPlayback();
+    }
+  }
+
+  video.ontimeupdate = () => {
+    if (stopAt === null) return;
+    if (video.currentTime >= stopAt - 0.02) {
+      if (roughCutQueue) {
+        const nextPos = roughCutPos + 1;
+        if (nextPos < roughCutQueue.length) {
+          roughCutPos = nextPos;
+          const next = roughCutQueue[nextPos];
+          $("#timeline-status").textContent = `Playing S${next.sectionIndex + 1} (${next.sourceName})…`;
+          playRange(getSource(next.sourceId), next.start, next.end, true);
+        } else {
+          stopPlayback();
+          $("#timeline-status").textContent = "Rough cut finished.";
+        }
+      } else if (loopEnabled) {
+        const eff = effectiveRangeForActive();
+        if (eff) video.currentTime = eff.start;
+      } else {
+        stopPlayback();
+      }
+    }
+  };
+
+  video.onerror = () => {
+    if (currentVideoSourceId) {
+      say("This browser cannot decode this recording format. Try MP4 (H.264/AAC), WebM, or WAV.", "error");
+    }
+  };
+
+  // Transport controls
+  $("#play-take").onclick = () => {
+    const r = rows[current];
+    const take = r?.takes[activeTakeIndex];
+    const eff = effectiveRangeForActive();
+    if (!take || !eff) return;
+    playRange(getSource(take.sourceId), eff.start, eff.end);
+  };
+  $("#stop-play").onclick = stopPlayback;
+  $("#loop-take").onclick = () => {
+    loopEnabled = !loopEnabled;
+    $("#loop-take").setAttribute("aria-pressed", String(loopEnabled));
+  };
+  $("#nudge-back").onclick = () => { video.currentTime = Math.max(0, video.currentTime - 1); };
+  $("#nudge-fwd").onclick = () => { if (Number.isFinite(video.duration)) video.currentTime = Math.min(video.duration, video.currentTime + 1); };
+  $("#prev-section").onclick = () => selectSection(current - 1);
+  $("#next-section").onclick = () => selectSection(current + 1);
+  $("#prev-take").onclick = () => {
+    if (activeTakeIndex > 0) { activeTakeIndex--; renderCenter(); renderRightPanel(); }
+  };
+  $("#next-take").onclick = () => {
+    if (rows[current] && activeTakeIndex < rows[current].takes.length - 1) {
+      activeTakeIndex++;
+      renderCenter();
+      renderRightPanel();
+    }
+  };
+  $("#toggle-select").onclick = () => chooseTake(activeTakeIndex);
+
+  $("#reconnect-media").onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    e.target.value = "";
+    const take = rows[current]?.takes[activeTakeIndex];
+    const src = take ? getSource(take.sourceId) : null;
+    if (!src) return;
+    attachMediaToSource(src, f);
+    renderSources();
+    renderAllReview();
+    say(`Reconnected ${f.name} to ${src.name}.`, "ok");
+  };
+
+  document.querySelectorAll("[data-trim]").forEach((b) => {
+    b.onclick = () => {
+      const eff = effectiveRangeForActive();
+      if (!eff) return;
+      const delta = Number(b.dataset.delta);
+      if (b.dataset.trim === "in") applyTrim(eff.start + delta, eff.end);
+      else applyTrim(eff.start, eff.end + delta);
+    };
+  });
+  $("#in-input").onchange = () => {
+    const eff = effectiveRangeForActive();
+    if (!eff) return;
+    applyTrim(Number($("#in-input").value), eff.end);
+  };
+  $("#out-input").onchange = () => {
+    const eff = effectiveRangeForActive();
+    if (!eff) return;
+    applyTrim(eff.start, Number($("#out-input").value));
+  };
+  $("#reset-trim").onclick = () => {
+    if (!picks[current]) return;
+    const { trimStart, trimEnd, ...rest } = picks[current];
+    picks[current] = rest;
+    renderAllReview();
+  };
+  $("#review-note").oninput = () => {
+    if (!picks[current]) return;
+    picks[current] = { ...picks[current], note: $("#review-note").value };
+  };
+  $("#mark-reviewed").onchange = () => {
+    if (!picks[current]) return;
+    picks[current] = { ...picks[current], reviewed: $("#mark-reviewed").checked };
+    renderLeftPanel();
+  };
+
+  // Filters
+  document.querySelectorAll(".chip[data-filter]").forEach((chip) => {
+    chip.onclick = () => {
+      sectionFilter = chip.dataset.filter;
+      document.querySelectorAll(".chip[data-filter]").forEach((c) => c.classList.toggle("active", c === chip));
+      renderLeftPanel();
+    };
+  });
+
+  // Rough cut sequential playback
+  $("#play-rough-cut").onclick = () => {
+    try {
+      const clips = E.planMulti(rows, picks, sources, { allowPartial: true });
+      if (!clips.length) return say("Select at least one take first.", "error");
+      const missingMedia = clips.find((c) => !getSource(c.sourceId)?.url);
+      if (missingMedia) {
+        return say(`Attach "${missingMedia.fileName}" (${missingMedia.sourceName}) to play the rough cut.`, "error");
+      }
+      roughCutQueue = clips;
+      roughCutPos = 0;
+      const first = clips[0];
+      $("#timeline-status").textContent = `Playing S${first.sectionIndex + 1} (${first.sourceName})…`;
+      playRange(getSource(first.sourceId), first.start, first.end, true);
+    } catch (err) {
+      say(err.message, "error");
+    }
+  };
+  $("#stop-rough-cut").onclick = stopPlayback;
+
+  // Downloads helper
+  function download(filename, content, type = "text/plain") {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  function runExport(kind) {
+    try {
+      const clips = E.planMulti(rows, picks, sources);
+      const fps = $("#export-fps").value;
+      if (kind === "json") {
+        download("takesift-cut-list-v2.json", JSON.stringify(E.exportCutListV2(clips, sources), null, 2), "application/json");
+        say("Exported multi-source cut list v2 JSON (no private file paths included).", "ok");
+      } else if (kind === "cuefold") {
+        download("takesift-cuefold.json", JSON.stringify(E.exportCueFold(clips), null, 2), "application/json");
+        say("Exported CueFold-compatible cuefold/1 JSON using timeline-relative timestamps.", "ok");
+      } else if (kind === "srt") {
+        download("rough-cut.srt", E.exportSRT(clips), "text/plain");
+        say("Exported synchronized rough-cut SRT using selected spoken text.", "ok");
+      } else if (kind === "ffconcat") {
+        download("takes.ffconcat", E.exportFFconcat(clips), "text/plain");
+        say("Exported FFconcat list. Place beside source recordings sharing the listed basenames.", "ok");
+      } else if (kind === "ffmpeg-script") {
+        download("render-rough-cut.txt", E.exportFFmpegScript(clips, { fps: Number(fps) || 30 }), "text/plain");
+        say("Exported multi-source FFmpeg filter_complex command (handles mixed resolutions & frame rates).", "ok");
+      } else if (kind === "fcpxml") {
+        download("takesift-timeline.fcpxml", E.exportFCPXML(clips, sources, { fps }), "application/xml");
+        say("Exported experimental FCPXML 1.9 timeline. Test on a duplicate project and relink media by filename.", "ok");
+      }
+    } catch (err) {
+      say(err.message, "error");
+    }
+  }
+
+  $("#export-json").onclick = () => runExport("json");
+  $("#export-cuefold").onclick = () => runExport("cuefold");
+  $("#export-srt").onclick = () => runExport("srt");
+  $("#export-ffconcat").onclick = () => runExport("ffconcat");
+  $("#export-ffmpeg-script").onclick = () => runExport("ffmpeg-script");
+  $("#export-fcpxml").onclick = () => runExport("fcpxml");
+
+  // Save / Open Session (v2 + v1 backward compat)
+  $("#save-session").onclick = () => {
+    try {
+      const data = E.sessionV2({
+        script: $("#script").value,
+        sources,
+        rows,
+        picks,
+        current,
+        ui: { filter: sectionFilter, activeTakeIndex },
+      });
+      download("takesift-session.json", JSON.stringify(data, null, 2), "application/json");
+      say("Session v2 saved locally. Script, transcripts, selections, trims, and notes are stored — no media or file paths.", "ok");
+    } catch (err) {
+      say("Could not save session: " + err.message, "error");
+    }
+  };
+
+  $("#open-session").onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    e.target.value = "";
+    try {
+      if (f.size > E.SESSION_LIMIT) throw Error("Session file is too large.");
+      const raw = JSON.parse(await f.text());
+      const restoredRaw = E.restoreSession(raw);
+      const restored = restoredRaw.version === 2 ? restoredRaw : E.upgradeV1ToV2(restoredRaw);
+      if ((sources.length || $("#script").value.trim()) && !confirm("Replace the current work with this session?")) return;
+      detachAllMedia();
+      clearReview();
+      $("#script").value = restored.script;
+      sources = restored.sources.map((s) => ({
+        ...s,
+        url: "",
+        file: null,
+        cueCount: countCuesSafe(s.captions),
+        editingCaptions: false,
+      }));
+      rows = restored.rows;
+      picks = restored.picks;
+      current = restored.current;
+      sectionFilter = restored.ui?.filter || "all";
+      activeTakeIndex = restored.ui?.activeTakeIndex || 0;
+      document.querySelectorAll(".chip[data-filter]").forEach((c) => c.classList.toggle("active", c.dataset.filter === sectionFilter));
+      updateScriptCount();
+      renderSources();
+      if (rows.length) {
+        $("#input-panel").open = false;
+        $("#review").hidden = false;
+        populateSourceFilter();
+        renderAllReview();
+      } else {
+        $("#input-panel").open = true;
+      }
+      const upgraded = restoredRaw.version !== 2 ? " (upgraded from v1 session)" : "";
+      say(`Session opened${upgraded}. Reconnect recordings under 01 / SOURCES or in the preview bar to listen.`, "ok");
+    } catch (err) {
+      say("Could not open session. " + err.message, "error");
+    }
+  };
+
+  // Shortcuts dialog & global hotkeys
+  const dlg = $("#shortcuts-dialog");
+  $("#shortcuts-btn").onclick = () => dlg.showModal();
+  $("#close-shortcuts").onclick = () => dlg.close();
+
+  document.addEventListener("keydown", (e) => {
+    const tag = e.target.tagName;
+    if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT" || dlg.open) return;
+    if (!rows.length) return;
+    if (e.key === "j" || e.key === "ArrowDown") {
+      e.preventDefault();
+      selectSection(current + 1);
+    } else if (e.key === "k" || e.key === "ArrowUp") {
+      e.preventDefault();
+      selectSection(current - 1);
+    } else if (e.key === "]") {
+      e.preventDefault();
+      $("#next-take").click();
+    } else if (e.key === "[") {
+      e.preventDefault();
+      $("#prev-take").click();
+    } else if (e.key === " ") {
+      e.preventDefault();
+      if (video.paused) $("#play-take").click();
+      else stopPlayback();
+    } else if (e.key.toLowerCase() === "c") {
+      e.preventDefault();
+      chooseTake(activeTakeIndex);
+    } else if (e.key.toLowerCase() === "p") {
+      e.preventDefault();
+      $("#play-rough-cut").click();
+    } else if (e.key === "?") {
+      e.preventDefault();
+      if (dlg.open) dlg.close();
+      else dlg.showModal();
+    }
+  });
+
+  // Initial render
+  updateScriptCount();
+  renderSources();
+})();
+</script>
+</body>
 </html>
