@@ -1,26 +1,17 @@
-# Instant editing demo
+# TakeSift × CueFold Interactive Demo
 
-Try TakeSift and CueFold with fictional library readings. Select a caption match, download the cut list or open the actual selections in CueFold. CueFold previews subtitles and can retime an edit. No files or accounts are required.
+Static browser demo deployed to GitHub Pages (`#takesift` and `#cuefold`) using **TakeSift v0.3.1** (`engine.js`, `demos.js`) and **CueFold v0.3.0** (`vendor/cuefold.js`).
 
-Direct entries are `index.html#takesift` and `index.html#cuefold`. Reset restores the example. All processing stays in the browser.
+## What it demonstrates
 
-## Build and preview
+1. **Multi-source take comparison (`#takesift`):** Fictional *Solar Microgrids* script across 3 recordings (`Studio Main`, `Studio Pickup`, `Desk Voiceover`), including identical timestamps (`0.000–3.600 s`) across separate recordings, number/negation/filler/false-start flags, and `takes-v2.json` download.
+2. **CueFold v0.3.0 handoff (`#cuefold`):** Receives live `takesift/cut-list` v2 JSON, toggles between **Spoken subtitles** and **Flags & notes** review markers, supports Insert/Remove retiming and editable **Keep list (LosslessCut CSV)** retiming with dropped/clipped handling, displays live **Subtitle QA** checks, and exports **SRT**, **WebVTT**, and **Resolve marker EDL (beta)**.
 
-With Node 22 or later, run from the repository root
+## Build & verify locally
 
 ```sh
 node instant-demo/build.cjs
-python -m http.server 8080 --directory instant-demo/site
+node instant-demo/browser-qa.cjs
 ```
 
-Open http://localhost:8080/ or open `instant-demo/site/preview.html` directly. The standalone file also supports the two hash entries.
-
-Run `node --test` for the core tests and `node instant-demo/browser-qa.cjs` for the optional Chromium smoke test. Set `CHROME_BIN` to a Chromium executable if needed. Set `SCREENSHOT_PATH` to save the narrow screenshot.
-
-## Deployment
-
-Build with Node 22 and publish the contents of `instant-demo/site` as a GitHub Pages artifact. Asset URLs are relative and work under a project subpath. Preserve any existing Pages configuration and deployment workflow when reviewing the change.
-
-## Source revisions
-
-TakeSift engine from public main `2e8982068966b25cb39c439f3b5b3b51cf2a131b`, under the repository LICENSE. CueFold core from public main `2bbd8b5952c5a026b5a284ed19c9db74dfc6daa4`, with license in `vendor/LICENSE-CueFold`. Refresh the vendored core and its attribution when updating it.
+All sample transcripts are fictional and run completely offline in the browser. CueFold is MIT licensed (`vendor/LICENSE-CueFold`).

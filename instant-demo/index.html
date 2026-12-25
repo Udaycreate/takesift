@@ -1,21 +1,105 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TakeSift × CueFold | Editing lab</title><link rel="stylesheet" href="style.css"></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TakeSift × CueFold | Interactive Editing Demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header><div class="wrap"><p class="eyebrow">OFFLINE EDITING TOOLS · INTERACTIVE DEMO</p><h1>From takes to subtitles</h1><p>Choose a reading, build a rough cut, and see its subtitles retimed. All examples are fictional and stay in this browser.</p></div></header>
-<main class="wrap">
-<nav aria-label="Demo tools"><a href="#takesift" id="tab-t">01 TakeSift</a><a href="#cuefold" id="tab-c">02 CueFold</a><button id="reset">Reset example</button></nav>
-<p id="status" role="status" aria-live="polite"></p>
-<section id="takesift"><h2>TakeSift</h2><p>Compare caption matches for each script line. Change a take to update the cut preview.</p>
-<details><summary>Fictional script and timed captions</summary><pre id="source"></pre></details>
-<div id="choices"></div>
-<div class="actions"><button id="json">Download takes.json</button><button class="primary" id="transfer">Open selections in CueFold →</button></div>
-</section>
-<section id="cuefold" hidden><h2>CueFold</h2><p>Subtitles follow the selected readings in script order. Adjust an edit on the rough-cut timeline to preview the result.</p>
-<div class="controls"><label>Change <select id="change"><option value="0">No change</option><option value="1">Insert one second</option><option value="-1">Remove one second</option></select></label><label>At <input id="at" value="0:03.200" aria-label="Edit time"></label></div>
-<div id="preview"></div><div class="actions"><button class="primary" id="srt">Download SRT</button><a href="#takesift">← Return to TakeSift</a></div>
-</section>
-<footer><a href="https://github.com/Udaycreate/takesift">TakeSift source</a> · <a href="https://github.com/Udaycreate/cuefold">CueFold source</a><p>No uploads, accounts or external services are needed for the demo.</p></footer>
-</main>
-<script src="engine.js"></script><script src="vendor/cuefold.js"></script><script src="demo.js"></script>
-</body></html>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">OFFLINE EDITING TOOLS · TAKESIFT v0.3.1 × CUEFOLD v0.3.0</p>
+      <h1>From multi-source takes to synced subtitles</h1>
+      <p>Compare repeated takes across three fictional recordings, transfer the TakeSift v2 cut list into CueFold, test a LosslessCut keep-list CSV, check subtitle QA, and download SRT, WebVTT, or marker EDL. Everything runs locally in your browser.</p>
+      <div class="hero-links">
+        <a href="https://github.com/Udaycreate/takesift/releases/latest/download/TakeSift.html">Download TakeSift.html</a>
+        <a href="https://github.com/Udaycreate/cuefold/releases/latest/download/CueFold.html">Download CueFold.html</a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav aria-label="Demo tools">
+      <a href="#takesift" id="tab-t">01 TakeSift</a>
+      <a href="#cuefold" id="tab-c">02 CueFold</a>
+      <button type="button" id="reset">Reset example</button>
+    </nav>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <section id="takesift">
+      <div class="section-head">
+        <div>
+          <h2>TakeSift · Compare multi-source takes</h2>
+          <p>Fictional script: <em>How Solar Microgrids Work</em> across 3 recordings. Notice how <strong>Studio Main</strong> and <strong>Studio Pickup</strong> share identical timestamps (<code>0.000–3.600 s</code>) for line 1.</p>
+        </div>
+        <button type="button" id="best">Pick clean matches</button>
+      </div>
+      <div id="sources" class="source-list" aria-label="Recording sources"></div>
+      <details>
+        <summary>Inspect fictional script and source captions</summary>
+        <pre id="source"></pre>
+      </details>
+      <div id="choices"></div>
+      <div class="actions">
+        <button type="button" id="json">Download takes-v2.json</button>
+        <button type="button" class="primary" id="transfer">Open selections in CueFold →</button>
+      </div>
+    </section>
+
+    <section id="cuefold" hidden>
+      <div class="section-head">
+        <div>
+          <h2>CueFold · Retime, inspect QA &amp; export</h2>
+          <p>Powered directly by the <code>takesift/cut-list</code> v2 JSON from Step 01. Switch to <strong>Keep list (LosslessCut CSV)</strong> to test cutting segments, or toggle <strong>Flags &amp; notes</strong> for review markers.</p>
+        </div>
+      </div>
+      <div class="controls">
+        <label>Import as
+          <select id="tsMode">
+            <option value="subtitles">Spoken subtitles</option>
+            <option value="markers">Flags &amp; notes (markers)</option>
+          </select>
+        </label>
+        <label>Change
+          <select id="change">
+            <option value="0">No change</option>
+            <option value="1">Insert 1 second</option>
+            <option value="-1">Remove 1 second</option>
+            <option value="keep">Keep list (LosslessCut CSV)</option>
+          </select>
+        </label>
+        <label id="atWrap">At
+          <input id="at" value="0:03.600" aria-label="Edit time">
+        </label>
+      </div>
+      <div id="keepBox" class="keep-box" hidden>
+        <label for="keepCsv">Fictional LosslessCut keep-list CSV (<code>start,end,name</code>)</label>
+        <textarea id="keepCsv" rows="3" spellcheck="false"></textarea>
+        <p class="keep-note">Edit the seconds above to see cues drop outside removed segments or flag when crossing a cut boundary.</p>
+      </div>
+      <div id="qaBar" class="qa-bar" hidden></div>
+      <div id="hold" class="hold-bar" hidden>
+        <label><input type="checkbox" id="allowTrimmed"> Include clipped cues at cut edges</label>
+      </div>
+      <div id="preview"></div>
+      <div class="actions">
+        <button type="button" class="primary" id="srt">Download SRT</button>
+        <button type="button" id="vtt">Download WebVTT</button>
+        <button type="button" id="edl">Download EDL (beta)</button>
+        <a href="#takesift">← Return to TakeSift</a>
+      </div>
+    </section>
+
+    <footer>
+      <a href="https://github.com/Udaycreate/takesift">TakeSift source</a> ·
+      <a href="https://github.com/Udaycreate/cuefold">CueFold source</a> ·
+      <a href="https://github.com/Udaycreate">Udaycreate on GitHub</a>
+      <p>No uploads, accounts, or external services. All sample transcripts are fictional.</p>
+    </footer>
+  </main>
+  <script src="engine.js"></script>
+  <script src="demos.js"></script>
+  <script src="vendor/cuefold.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>
