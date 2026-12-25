@@ -5,6 +5,7 @@ on:
     paths:
       - 'instant-demo/**'
       - 'engine.js'
+      - 'demos.js'
       - '.github/workflows/demo-pages.yml'
 permissions:
   contents: read
