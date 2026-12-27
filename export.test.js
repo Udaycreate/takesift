@@ -102,9 +102,16 @@ test("FCPXML 1.9 export generates well-formed structure with rational frame math
   assert.match(xml, /name="Demo &amp; Test"/);
   assert.match(xml, /<asset id="r2"/);
   assert.match(xml, /<asset id="r3"/);
+  assert.match(xml, /<media-rep kind="original-media" src="file:\/\/\/studio-pickup\.mp4"\/>/);
+  assert.match(xml, /<media-rep kind="original-media" src="file:\/\/\/studio-main\.mp4"\/>/);
   assert.match(xml, /<marker .*value="Review: Number changed"/);
   assert.match(xml, /<note>Fix number<\/note>/);
   assert.match(xml, /<\/fcpxml>/);
+
+  const absWin = E.exportFCPXML(clips, D.multi.sources, { fps: "30", mediaDir: "C:\\test media\\" });
+  assert.match(absWin, /src="file:\/\/\/C:\/test%20media\/studio-pickup\.mp4"/);
+  const absPosix = E.exportFCPXML(clips, D.multi.sources, { fps: "30", mediaDir: "/tmp/my clips/" });
+  assert.match(absPosix, /src="file:\/\/\/tmp\/my%20clips\/studio-pickup\.mp4"/);
 
   assert.throws(() => E.exportFCPXML(clips, D.multi.sources, { fps: "12" }), /Unsupported/);
 });

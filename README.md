@@ -42,7 +42,7 @@ Open the downloaded `TakeSift.html` file in any modern browser and click **Multi
 | **Subtitles (`.srt`)** | Verified | Assembled rough-cut SRT using the selected **spoken text** at timeline positions. |
 | **FFmpeg script (`.txt`)** | Verified with FFmpeg 9.1 | Exact `filter_complex` command (`trim`/`atrim`/`concat`) handling multiple sources, mixed frame rates, and mixed resolutions. |
 | **FFmpeg (`.ffconcat`)** | Verified format | `ffconcat version 1.0` list for recordings sharing compatible codecs and parameters. |
-| **FCPXML 1.9 (`.fcpxml`)** | **Experimental** | Spec-aligned XML with rational frame durations and review markers. Native DaVinci Resolve import has not yet been tested in-app — test on a duplicate project and relink media by filename. |
+| **FCPXML 1.9 (`.fcpxml`)** | Verified cuts on Resolve 21.2 (free, Win, 30 fps) | Uses FCPXML 1.9 `<media-rep kind="original-media">` child elements (optional `mediaDir` API arg for auto-import; browser default uses basename-only URIs for privacy). All 6 linked V1+A1 cuts imported frame-exact (`00:00:21:21`). Note: nested `<marker>` tags inside `<asset-clip>` did **not** appear in Resolve 21.2's Timeline Markers index — use [CueFold](https://github.com/Udaycreate/cuefold) (`--review-markers --format edl`) for timeline markers. |
 
 ### Collision recovery
 

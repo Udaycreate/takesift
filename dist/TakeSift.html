@@ -2379,8 +2379,28 @@ const TakeSift = (() => {
     return `${num / g}/${den / g}s`;
   }
 
-  // Experimental FCPXML 1.9 timeline export for DaVinci Resolve / Final Cut Pro.
-  // Verified for XML structure and rational math; native NLE import requires user verification.
+  // FCPXML 1.9 timeline export for DaVinci Resolve / Final Cut Pro.
+  // Live-tested in DaVinci Resolve 21.2.0.6 (free, Windows) at 30 fps:
+  // - <media-rep kind="original-media"> auto-imports & links clips when given an absolute mediaDir URI;
+  //   with basename-only URIs (browser default), import media into the Media Pool or relink by filename.
+  // - Clip cuts and linked V1+A1 ranges match frame-for-frame.
+  // - Resolve 21.2 did not surface <marker> elements nested inside <asset-clip> in Timeline Markers;
+  //   use CueFold's --review-markers --format edl for timeline review markers.
+  function formatMediaUri(fileName, mediaDir) {
+    const encodedName = encodeURIComponent(fileName);
+    if (!mediaDir || !String(mediaDir).trim()) return `file:///${encodedName}`;
+    const raw = String(mediaDir).trim();
+    if (/^file:\/\//i.test(raw)) {
+      return raw.replace(/\/+$/, "") + "/" + encodedName;
+    }
+    const normalized = raw.replace(/\\/g, "/").replace(/\/+$/, "");
+    const encodedDir = normalized
+      .split("/")
+      .map((part, idx) => (idx === 0 && /^[a-zA-Z]:$/.test(part) ? part : encodeURIComponent(part)))
+      .join("/");
+    return encodedDir.startsWith("/") ? `file://${encodedDir}/${encodedName}` : `file:///${encodedDir}/${encodedName}`;
+  }
+
   function exportFCPXML(clips, sources = [], options = {}) {
     if (!clips.length) throw Error("No selected clips to export.");
     assertNoExportFilenameCollisions(clips, "FCPXML", sources);
@@ -2434,7 +2454,7 @@ const TakeSift = (() => {
     const assetsXml = uniqueSources
       .map(
         (s) =>
-          `    <asset id="${s.refId}" name="${xmlEscape(s.name)}" src="file:///${encodeURIComponent(s.fileName)}" start="0s" duration="${rationalTime(s.durFrames, fpsInfo)}" hasVideo="1" hasAudio="1" format="r1"/>`,
+          `    <asset id="${s.refId}" name="${xmlEscape(s.name)}" start="0s" duration="${rationalTime(s.durFrames, fpsInfo)}" hasVideo="1" hasAudio="1" format="r1">\n      <media-rep kind="original-media" src="${xmlEscape(formatMediaUri(s.fileName, options.mediaDir))}"/>\n    </asset>`,
       )
       .join("\n");
 
