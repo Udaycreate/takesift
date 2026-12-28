@@ -1572,8 +1572,14 @@
         download("render-rough-cut.txt", E.exportFFmpegScript(clips, { fps: Number(fps) || 30, sources }), "text/plain");
         say("Exported multi-source FFmpeg filter_complex command (handles mixed resolutions & frame rates).", "ok");
       } else if (kind === "fcpxml") {
-        download("takesift-timeline.fcpxml", E.exportFCPXML(clips, sources, { fps }), "application/xml");
-        say("Exported experimental FCPXML 1.9 timeline. Test on a duplicate project and relink media by filename.", "ok");
+        const mediaDir = ($("#export-media-dir")?.value || "").trim();
+        download("takesift-timeline.fcpxml", E.exportFCPXML(clips, sources, { fps, mediaDir }), "application/xml");
+        say(
+          mediaDir
+            ? "Exported FCPXML 1.9 timeline with <media-rep> paths (never saved in sessions). For timeline markers, use CueFold EDL."
+            : "Exported FCPXML 1.9 timeline (basename-only URIs). Relink media in Resolve, or enter an optional Media folder path above for auto-import.",
+          "ok",
+        );
       }
     } catch (err) {
       say(err.message, "error");

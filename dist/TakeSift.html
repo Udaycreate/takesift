@@ -7,7 +7,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src blob:"
   />
-  <title>TakeSift v0.3.1 • Multi-Recording Editing Assistant</title>
+  <title>TakeSift v0.3.2 • Multi-Recording Editing Assistant</title>
   <style>:root {
   --bg: #f6f6ef;
   --surface: #ffffff;
@@ -917,6 +917,16 @@ button.stat-pill.warn:hover:not(:disabled) {
   font: 700 11px ui-monospace, monospace;
   color: var(--muted);
 }
+.media-dir-input {
+  width: 210px;
+  max-width: 100%;
+  padding: 5px 8px;
+  font: 12px ui-monospace, monospace;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
 
 footer {
   margin-top: 22px;
@@ -994,7 +1004,7 @@ kbd {
   <header class="app-header">
     <div class="brand">
       <b><i>◩</i> TakeSift</b>
-      <span class="ver">v0.3.1</span>
+      <span class="ver">v0.3.2</span>
     </div>
     <div class="header-actions">
       <button id="demo-multi" class="btn-ghost" title="Load 3-recording fictional demo">Multi-source demo</button>
@@ -1223,14 +1233,23 @@ kbd {
               <option value="50">50</option>
               <option value="60">60</option>
             </select>
-            <button type="button" id="export-fcpxml" class="btn-sm" title="Experimental FCPXML 1.9 timeline — test on a duplicate project in DaVinci Resolve">FCPXML (.fcpxml) · exp.</button>
+            <input
+              type="text"
+              id="export-media-dir"
+              class="media-dir-input"
+              placeholder="Media folder (optional, FCPXML only)"
+              aria-label="Optional local media folder path for FCPXML auto-import"
+              title="Optional local folder path for zero-prompt FCPXML auto-import in DaVinci Resolve. Never saved in sessions or cut lists."
+              spellcheck="false"
+            />
+            <button type="button" id="export-fcpxml" class="btn-sm" title="FCPXML 1.9 timeline (cuts verified in Resolve 21.2 free, Win, 30 fps). Use CueFold --review-markers --format edl for timeline markers.">FCPXML (.fcpxml)</button>
           </div>
         </div>
       </section>
     </section>
 
     <footer>
-      TakeSift v0.3.1 · Runs locally in your browser · No recordings or file paths are ever saved in session files or cut lists.
+      TakeSift v0.3.2 · Runs locally in your browser · No recordings or file paths are ever saved in session files or cut lists.
     </footer>
   </main>
 
@@ -1253,7 +1272,7 @@ kbd {
 
   <script>"use strict";
 const TakeSift = (() => {
-  const VERSION = "0.3.1";
+  const VERSION = "0.3.2";
   const SESSION_LIMIT = 16000000;
   const MAX_SCRIPT_CHARS = 200000;
   const MAX_CAPTIONS_CHARS = 2000000;
@@ -2354,7 +2373,7 @@ const TakeSift = (() => {
     });
     const filter = `${chains.join("; ")}; ${concatPairs.join("")}concat=n=${clips.length}:v=1:a=1[outv][outa]`;
     return [
-      "# TakeSift v0.3.1 — Multi-source FFmpeg rough-cut command",
+      "# TakeSift v0.3.2 — Multi-source FFmpeg rough-cut command",
       "# Run in the folder containing your source recordings.",
       "# Keeps originals untouched. Adjust width, height, and fps if needed.",
       `ffmpeg -y ${inputs} -filter_complex "${filter}" -map "[outv]" -map "[outa]" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -movflags +faststart "${output}"`,
@@ -4459,8 +4478,14 @@ if (typeof module !== "undefined") module.exports = TakeSiftDemos;
         download("render-rough-cut.txt", E.exportFFmpegScript(clips, { fps: Number(fps) || 30, sources }), "text/plain");
         say("Exported multi-source FFmpeg filter_complex command (handles mixed resolutions & frame rates).", "ok");
       } else if (kind === "fcpxml") {
-        download("takesift-timeline.fcpxml", E.exportFCPXML(clips, sources, { fps }), "application/xml");
-        say("Exported experimental FCPXML 1.9 timeline. Test on a duplicate project and relink media by filename.", "ok");
+        const mediaDir = ($("#export-media-dir")?.value || "").trim();
+        download("takesift-timeline.fcpxml", E.exportFCPXML(clips, sources, { fps, mediaDir }), "application/xml");
+        say(
+          mediaDir
+            ? "Exported FCPXML 1.9 timeline with <media-rep> paths (never saved in sessions). For timeline markers, use CueFold EDL."
+            : "Exported FCPXML 1.9 timeline (basename-only URIs). Relink media in Resolve, or enter an optional Media folder path above for auto-import.",
+          "ok",
+        );
       }
     } catch (err) {
       say(err.message, "error");

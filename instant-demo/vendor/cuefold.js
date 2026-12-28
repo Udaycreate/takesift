@@ -1,7 +1,7 @@
 // Times inside the core are integer milliseconds. Only EDL output uses frames.
 (function (root) {
   "use strict";
-  const VERSION = "0.3.0";
+  const VERSION = "0.3.1";
   const day = 86400000;
   const pad = (n) => String(n).padStart(2, "0");
   function check(test, message) {
@@ -645,6 +645,19 @@
     const { ready, review } = retimeMany(notes, [{ at, delta }]);
     return { ready, review };
   }
+  // Count visual grapheme clusters when Intl.Segmenter is available so combining marks
+  // (e.g. Devanagari matras/halants) and emoji ZWJ sequences are not overcounted.
+  const graphemeSegmenter =
+    typeof Intl !== "undefined" && typeof Intl.Segmenter === "function"
+      ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+      : null;
+  function visualLength(text) {
+    if (!text) return 0;
+    if (!graphemeSegmenter) return [...text].length;
+    let count = 0;
+    for (const _ of graphemeSegmenter.segment(text)) count++;
+    return count;
+  }
   // Model-free subtitle & cue readability diagnostics. Never blocks export.
   function inspect(notes, options = {}) {
     const maxCps = options.maxCps ?? 20;
@@ -669,7 +682,7 @@
         });
       }
       for (const line of lines) {
-        const len = [...line].length;
+        const len = visualLength(line);
         if (len > peakLineLength) peakLineLength = len;
         if (len > maxLineLength) {
           warnings.push({
@@ -682,7 +695,7 @@
       }
       if (n.end !== null) {
         const durMs = n.end - n.start;
-        const charCount = [...lines.join("")].length;
+        const charCount = visualLength(lines.join(""));
         const cps = charCount / (durMs / 1000);
         if (cps > peakCps) peakCps = cps;
         if (durMs < minDurationMs) {

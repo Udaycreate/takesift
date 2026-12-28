@@ -907,6 +907,16 @@ button.stat-pill.warn:hover:not(:disabled) {
   font: 700 11px ui-monospace, monospace;
   color: var(--muted);
 }
+.media-dir-input {
+  width: 210px;
+  max-width: 100%;
+  padding: 5px 8px;
+  font: 12px ui-monospace, monospace;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
 
 footer {
   margin-top: 22px;
