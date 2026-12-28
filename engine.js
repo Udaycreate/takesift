@@ -1,6 +1,6 @@
 "use strict";
 const TakeSift = (() => {
-  const VERSION = "0.3.1";
+  const VERSION = "0.3.2";
   const SESSION_LIMIT = 16000000;
   const MAX_SCRIPT_CHARS = 200000;
   const MAX_CAPTIONS_CHARS = 2000000;
@@ -1101,7 +1101,7 @@ const TakeSift = (() => {
     });
     const filter = `${chains.join("; ")}; ${concatPairs.join("")}concat=n=${clips.length}:v=1:a=1[outv][outa]`;
     return [
-      "# TakeSift v0.3.1 — Multi-source FFmpeg rough-cut command",
+      "# TakeSift v0.3.2 — Multi-source FFmpeg rough-cut command",
       "# Run in the folder containing your source recordings.",
       "# Keeps originals untouched. Adjust width, height, and fps if needed.",
       `ffmpeg -y ${inputs} -filter_complex "${filter}" -map "[outv]" -map "[outa]" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -movflags +faststart "${output}"`,

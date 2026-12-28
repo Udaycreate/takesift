@@ -1,4 +1,4 @@
-// Offline Chromium smoke test for TakeSift v0.3.1. Set CHROME_BIN to override discovery.
+// Offline Chromium smoke test for TakeSift v0.3.2. Set CHROME_BIN to override discovery.
 "use strict";
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -233,6 +233,22 @@ async function main() {
     await until(() => fs.existsSync(path.join(dir, "render-rough-cut.txt")), "FFmpeg recovered");
     assert.match(fs.readFileSync(path.join(dir, "render-rough-cut.txt"), "utf8"), /-i "recording\.mp4" -i "cam-b\.mp4"/);
 
+    // Optional transient FCPXML mediaDir applies to export only
+    await evaluate(`(() => {
+      const inp = document.querySelector('#export-media-dir');
+      inp.value = 'C:\\\\synthetic media';
+      document.querySelector('#export-fcpxml').click();
+    })()`);
+    await until(() => fs.existsSync(path.join(dir, "takesift-timeline.fcpxml")), "FCPXML exported");
+    const fcpxmlOut = fs.readFileSync(path.join(dir, "takesift-timeline.fcpxml"), "utf8");
+    assert.match(fcpxmlOut, /<media-rep kind="original-media" src="file:\/\/\/C:\/synthetic%20media\/recording\.mp4"\/>/);
+    assert.match(fcpxmlOut, /<media-rep kind="original-media" src="file:\/\/\/C:\/synthetic%20media\/cam-b\.mp4"\/>/);
+    const sessionCheckPath = path.join(dir, "takesift-session.json");
+    if (fs.existsSync(sessionCheckPath)) fs.unlinkSync(sessionCheckPath);
+    await evaluate("document.querySelector('#save-session').click()");
+    await until(() => fs.existsSync(sessionCheckPath), "Session saved after setting mediaDir");
+    assert.equal(fs.readFileSync(sessionCheckPath, "utf8").includes("synthetic media"), false);
+
     // 9. Test responsive mobile viewport (no horizontal overflow)
     await call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await sleep(150);
@@ -240,7 +256,7 @@ async function main() {
     assert.equal(overflow, false, "Mobile viewport should not overflow horizontally");
 
     assert.equal(consoleErrors.length, 0, "Unexpected browser runtime errors: " + consoleErrors.join("; "));
-    console.log("Offline v0.3.1 browser smoke passed: multi-source & classic demos, ties, diff, trim, v2 save/open, v1 upgrade, ambiguous relink, duplicate export block/recovery, responsive.");
+    console.log("Offline v0.3.2 browser smoke passed: multi-source & classic demos, ties, diff, trim, v2 save/open, v1 upgrade, ambiguous relink, duplicate export block/recovery, FCPXML mediaDir (transient), responsive.");
   } finally {
     if (ws) ws.close();
     const exited = new Promise((r) => browser.once("exit", r));

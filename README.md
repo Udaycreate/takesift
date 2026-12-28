@@ -8,6 +8,11 @@ Open the downloaded `TakeSift.html` file in any modern browser and click **Multi
 
 ![TakeSift v0.3.1 three-panel multi-recording review interface with word-level diff, warnings, and rough-cut timeline](preview.png)
 
+## What's new in v0.3.2
+
+- **FCPXML 1.9 `<media-rep>` auto-import (Resolve 21.2 verified)** — replaces the deprecated FCPXML 1.8 `<asset src>` attribute so DaVinci Resolve 21.2 links clips automatically with zero relink prompts when given an optional **Media folder** path right in the export bar (never saved in sessions or cut lists; blank stays basename-only).
+- **Updated interactive demo** — synced to TakeSift v0.3.2 × CueFold v0.3.1 with inline SVG favicon and grapheme-aware Hindi/Devanagari QA counts.
+
 ## What's new in v0.3.1
 
 - **Safe multi-recording batch relinking** — adding recordings or transcripts with identical or colliding filenames/stems (for example two `recording.mp4` sources or `take_1.mp4` vs `take-1.mp4`) pauses in an explicit resolution queue instead of silently pairing the wrong file. Batch media relinking now matches by both `fileName` and `captionName` (including v1-upgraded and Classic sessions) and preserves active review rows, selections, trims, notes, and reviewed flags.

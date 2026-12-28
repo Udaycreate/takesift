@@ -2,6 +2,15 @@
 
 All notable changes to TakeSift are documented here.
 
+## [0.3.2] — 2026-12-28
+
+### Added
+- Optional transient **Media folder** input beside the **FCPXML (.fcpxml)** button in the export bar (`#export-media-dir`). When filled, exported FCPXML 1.9 `<media-rep kind="original-media">` URIs point directly at that local folder for zero-prompt auto-import in DaVinci Resolve; when blank (default), URIs stay basename-only for privacy. The folder path is never written into session files or cut lists.
+
+### Changed
+- Included the **FCPXML 1.9 `<media-rep kind="original-media">`** fix (verified live in DaVinci Resolve 21.2.0.6, free, Windows, 30 fps) in the standalone `dist/TakeSift.html` release build and removed the stale `· exp.` label from the FCPXML export button (nested `<marker>` caveat remains documented — use CueFold EDL for timeline markers).
+- Synced `instant-demo/` to **TakeSift v0.3.2 × CueFold v0.3.1** (including the inline SVG favicon and CueFold's grapheme-aware QA count fix).
+
 ## [0.3.1] — 2026-12-23
 
 ### Added
