@@ -1,0 +1,5 @@
+# Optional dependencies for tools/transcribe_local.py (MIT-licensed engine).
+# TakeSift's core browser app remains 100% zero-dependency and needs none of these.
+faster-whisper>=1.1.0,<2.0.0
+# faster-whisper 1.2.1 passes metadata_errors to av.open(), which PyAV 19 removed.
+av>=11,<17

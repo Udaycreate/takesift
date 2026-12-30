@@ -1,6 +1,6 @@
 # TakeSift × CueFold Interactive Demo
 
-Static browser demo deployed to GitHub Pages (`#takesift` and `#cuefold`) using **TakeSift v0.3.2** (`engine.js`, `demos.js`) and **CueFold v0.3.1** (`vendor/cuefold.js`).
+Static browser demo deployed to GitHub Pages (`#takesift` and `#cuefold`) using **TakeSift v0.4.0** (`engine.js`, `demos.js`) and **CueFold v0.3.1** (`vendor/cuefold.js`).
 
 ## What it demonstrates
 

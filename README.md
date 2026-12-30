@@ -8,6 +8,11 @@ Open the downloaded `TakeSift.html` file in any modern browser and click **Multi
 
 ![TakeSift v0.3.1 three-panel multi-recording review interface with word-level diff, warnings, and rough-cut timeline](preview.png)
 
+## What's new in v0.4.0
+
+- **Optional local transcription companion (`tools/transcribe_local.py`)** — generate UTF-8 SRT and/or WebVTT sidecars locally from raw recordings using [`faster-whisper`](https://github.com/SYSTRAN/faster-whisper) (MIT) with exact basename pairing, recursive folder scanning, stem collision & overwrite guards, `--keep-structure`, `--local-files-only`, `--dry-run`, and `--json`. Dependencies live solely in `optional/requirements.txt` (including `av>=11,<17` for PyAV compatibility); the browser app remains 100% zero-dependency. See [docs/OPTIONAL_TRANSCRIPTION.md](docs/OPTIONAL_TRANSCRIPTION.md).
+- **Automated Python companion tests in CI** — 4 stdlib-only unit tests (`optional/test_transcribe_local.py`) run alongside the 55 Node.js engine tests.
+
 ## What's new in v0.3.2
 
 - **FCPXML 1.9 `<media-rep>` auto-import (Resolve 21.2 verified)** — replaces the deprecated FCPXML 1.8 `<asset src>` attribute so DaVinci Resolve 21.2 links clips automatically with zero relink prompts when given an optional **Media folder** path right in the export bar (never saved in sessions or cut lists; blank stays basename-only).
@@ -85,7 +90,7 @@ This creates three small test MP4 files in `examples/multi-source/media/` (gitig
 
 - **Text similarity ≠ vocal delivery.** A 100% `Exact transcript match` means the caption tokens match the script tokens in order. It cannot tell a rehearsal from a final performance, detect emotion or pacing, or catch transcription errors. Always listen before publishing.
 - **Heuristic warnings.** Digit checks, conservative spelled-number checks, English + common Hindi/Hinglish negation checks, filler word detection, and repeated-phrase detection help surface review items, but are not infallible semantic checkers.
-- **Existing captions required.** TakeSift v0.3.1 performs no built-in transcription. See [docs/OPTIONAL_TRANSCRIPTION.md](docs/OPTIONAL_TRANSCRIPTION.md) for the planned optional local companion (`faster-whisper` / `whisper.cpp`).
+- **Existing captions required in the browser app.** TakeSift's offline browser UI performs no built-in speech-to-text. To generate SRT/WebVTT transcripts locally from raw recordings before importing, use the optional Python companion [`tools/transcribe_local.py`](tools/transcribe_local.py) — see [docs/OPTIONAL_TRANSCRIPTION.md](docs/OPTIONAL_TRANSCRIPTION.md).
 - **Equal-duration & hashless relinking.** Relink safety checks filename/stem uniqueness and `<video>` duration drift (`0.5s` tolerance) without file hashing. Two unrelated recordings with both identical filename/stem and nearly identical duration still rely on explicit user selection and preview.
 - **Unicode filename normalization.** Case-only export collision checks compare sanitized basenames via `.toLowerCase()` and do not normalize filesystem-specific Unicode forms (e.g., NFC vs NFD on macOS).
 - **Text-only collision recovery.** Reopened sessions without attached media have no standalone inline `fileName` editor; recover by attaching a uniquely named file under **01 / SOURCES**, switching to non-colliding takes, or exporting `Cut list v2`, `CueFold`, or `SRT`.
@@ -114,4 +119,4 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for engine design details and [
 
 MIT licensed — see [LICENSE](LICENSE).
 
-Developed by Uday Pratap Singh with AI-assisted engineering (earlier versions assisted by OpenAI Codex; v0.3.0 and v0.3.1 assisted by Google Antigravity / Gemini). No third-party runtime libraries are bundled in `dist/TakeSift.html`.
+Developed by Uday Pratap Singh with AI-assisted engineering (earlier versions assisted by OpenAI Codex; v0.3.0–v0.4.0 assisted by Google Antigravity / Gemini). No third-party runtime libraries are bundled in `dist/TakeSift.html`.

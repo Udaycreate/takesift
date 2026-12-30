@@ -7,7 +7,7 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; media-src blob:"
   />
-  <title>TakeSift v0.3.2 • Multi-Recording Editing Assistant</title>
+  <title>TakeSift v0.4.0 • Multi-Recording Editing Assistant</title>
   <style>:root {
   --bg: #f6f6ef;
   --surface: #ffffff;
@@ -1004,7 +1004,7 @@ kbd {
   <header class="app-header">
     <div class="brand">
       <b><i>◩</i> TakeSift</b>
-      <span class="ver">v0.3.2</span>
+      <span class="ver">v0.4.0</span>
     </div>
     <div class="header-actions">
       <button id="demo-multi" class="btn-ghost" title="Load 3-recording fictional demo">Multi-source demo</button>
@@ -1249,7 +1249,7 @@ kbd {
     </section>
 
     <footer>
-      TakeSift v0.3.2 · Runs locally in your browser · No recordings or file paths are ever saved in session files or cut lists.
+      TakeSift v0.4.0 · Runs locally in your browser · No recordings or file paths are ever saved in session files or cut lists.
     </footer>
   </main>
 
@@ -1272,7 +1272,7 @@ kbd {
 
   <script>"use strict";
 const TakeSift = (() => {
-  const VERSION = "0.3.2";
+  const VERSION = "0.4.0";
   const SESSION_LIMIT = 16000000;
   const MAX_SCRIPT_CHARS = 200000;
   const MAX_CAPTIONS_CHARS = 2000000;
@@ -2373,7 +2373,7 @@ const TakeSift = (() => {
     });
     const filter = `${chains.join("; ")}; ${concatPairs.join("")}concat=n=${clips.length}:v=1:a=1[outv][outa]`;
     return [
-      "# TakeSift v0.3.2 — Multi-source FFmpeg rough-cut command",
+      "# TakeSift v0.4.0 — Multi-source FFmpeg rough-cut command",
       "# Run in the folder containing your source recordings.",
       "# Keeps originals untouched. Adjust width, height, and fps if needed.",
       `ffmpeg -y ${inputs} -filter_complex "${filter}" -map "[outv]" -map "[outa]" -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -movflags +faststart "${output}"`,
