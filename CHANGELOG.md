@@ -2,6 +2,20 @@
 
 All notable changes to TakeSift are documented here.
 
+## [0.4.0] — 2026-12-30
+
+### Added
+- Optional local transcription companion CLI (`tools/transcribe_local.py`) powered by `faster-whisper` (MIT), generating UTF-8 SRT and/or WebVTT sidecars with exact recording basenames for automatic pairing in TakeSift. Supports files/globs/directories, `-r`/`--recursive`, `--model`, `--device auto|cpu|cuda`, `--compute-type`, `--language`, `--initial-prompt`, `--no-vad-filter`, `--beam-size`, `--format srt|vtt|both`, `--out`, `--keep-structure`, `--overwrite`, `--local-files-only`, `--dry-run`, and `--json`, with stem collision protection, overwrite guards, and WebVTT `-->` arrow escaping.
+- Isolated `optional/requirements.txt` pinning `faster-whisper>=1.1.0,<2.0.0` and `av>=11,<17` (avoiding a real `metadata_errors` incompatibility between `faster-whisper 1.2.1` and PyAV `19.1.0`), keeping the core browser app 100% zero-dependency.
+- Stdlib-only unit test suite (`optional/test_transcribe_local.py`, 4 tests) wired into GitHub Actions CI (`python3 -m unittest discover -s optional -p "test_*.py" -v`).
+
+### Changed
+- Updated `docs/OPTIONAL_TRANSCRIPTION.md`, `README.md`, `docs/ARCHITECTURE.md`, and `instant-demo/` metadata to document the implemented companion and **TakeSift v0.4.0 × CueFold v0.3.1**.
+
+### Verified & limitations
+- End-to-end verified locally on CPU using `faster-whisper==1.2.1` + `av==16.1.0` (`--model tiny --device cpu --local-files-only`) on a synthetic English TTS clip; generated SRT and WebVTT parsed cleanly in TakeSift `engine.js` with `score: 1` and zero flags.
+- CUDA/GPU inference, Hindi/Hinglish transcription quality, larger Whisper models, and `whisper.cpp` were not live-tested in this pass.
+
 ## [0.3.2] — 2026-12-28
 
 ### Added

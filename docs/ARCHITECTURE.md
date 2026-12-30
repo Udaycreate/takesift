@@ -1,4 +1,4 @@
-# TakeSift v0.3.1 Architecture
+# TakeSift v0.4.0 Architecture
 
 TakeSift is intentionally built as a zero-dependency, offline-first browser application with a pure JavaScript engine that runs identically in Node.js (for unit tests and automation) and in the standalone HTML bundle (`dist/TakeSift.html`).
 
@@ -15,6 +15,10 @@ dist/TakeSift.html        Zero-dependency single-file offline build
 tools/
   browser-smoke.cjs       Headless Chromium offline smoke test & screenshot helper
   generate-demo-media.js  Optional FFmpeg synthetic MP4 generator for local testing
+  transcribe_local.py     Optional faster-whisper CLI companion (stdlib planning + formatting)
+optional/
+  requirements.txt        Isolated optional deps (faster-whisper + PyAV <17)
+  test_transcribe_local.py  Stdlib-only unit tests (4 tests)
 examples/
   script.txt, takes.srt   Classic v0.2.0 single-recording fixtures
   multi-source/           3-recording fictional demo & expected outputs
@@ -45,9 +49,9 @@ flowchart LR
   PL --> E2["CueFold cuefold/1 JSON"]
   PL --> E3["Rough-cut SRT"]
   PL --> E4["FFmpeg filter_complex / ffconcat"]
-  PL --> E5["Experimental FCPXML 1.9"]
+  PL --> E5["FCPXML 1.9 (Resolve 21.2 verified cuts)"]
 ```
 
 ## Interoperability with CueFold
 
-CueFold's legacy TakeSift array importer rejects overlapping source timestamp ranges globally. To support multi-recording projects cleanly without breaking existing CueFold versions, TakeSift v0.3.1 exports `cuefold/1` JSON (`{ format: "cuefold/1", notes: [{ start, end, text }] }`) with sequential timeline-relative integer milliseconds. This format is verified directly against CueFold's `cuefold.js` parser in `export.test.js`.
+CueFold's legacy TakeSift array importer rejects overlapping source timestamp ranges globally. To support multi-recording projects cleanly without breaking existing CueFold versions, TakeSift exports `cuefold/1` JSON (`{ format: "cuefold/1", notes: [{ start, end, text }] }`) with sequential timeline-relative integer milliseconds. This format is verified directly against CueFold's `cuefold.js` parser in `export.test.js`.
